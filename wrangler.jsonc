@@ -1,0 +1,17 @@
+// Cloudflare Workers (static assets only — no Worker script).
+// Workers Builds deploys `master` as the production version and uploads every
+// other branch as a preview version with its own *.workers.dev preview URL.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cameron-tacklind-com",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./build/client",
+    // Unknown paths get build/client/404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /about serves /about/index.html; /about/ redirects to /about.
+    "html_handling": "drop-trailing-slash",
+  },
+  "preview_urls": true,
+  "workers_dev": true,
+}
