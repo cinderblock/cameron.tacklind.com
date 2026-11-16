@@ -47,6 +47,28 @@ test.describe("Home Page", () => {
       "website"
     );
   });
+
+  test("has a canonical link and social card image", async ({ page }) => {
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://cameron.tacklind.com/"
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://cameron.tacklind.com/og.png"
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image"
+    );
+  });
+});
+
+test.describe("Not found", () => {
+  test("unknown paths show the 404 page", async ({ page }) => {
+    await page.goto("/no-such-page");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("404");
+  });
 });
 
 // Far from the build's language and time zone, on both sides of UTC.

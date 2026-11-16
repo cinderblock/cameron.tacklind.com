@@ -1,9 +1,10 @@
-import type { MetaFunction } from "react-router";
 import { Link } from "react-router";
+import type { Route } from "./+types/404";
+import { SITE } from "~/site";
 
-export const meta: MetaFunction = () => {
+export const meta: Route.MetaFunction = () => {
   return [
-    { title: "Page Not Found - Cameron Tacklind" },
+    { title: `Page Not Found - ${SITE.name}` },
     { name: "description", content: "The page you're looking for doesn't exist." },
   ];
 };

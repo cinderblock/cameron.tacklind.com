@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import type { MetaFunction } from "react-router";
+import type { Route } from "./+types/home";
+import { SITE, pageMeta } from "~/site";
 import {
   Github,
   Linkedin,
@@ -14,22 +15,8 @@ import { EmailLink } from "../components/EmailLink";
 import { GateLights } from "../components/GateLights";
 import { RobotSims } from "../components/RobotSims";
 
-export const meta: MetaFunction = () => {
-  const description =
-    "Full-Stack Roboticist in the San Francisco Bay Area. From BLDC to LLMs, from robots to reason.";
-  return [
-    { title: "Cameron Tacklind - Full-Stack Roboticist" },
-    { name: "description", content: description },
-    { name: "author", content: "Cameron Tacklind" },
-    { property: "og:type", content: "website" },
-    { property: "og:title", content: "Cameron Tacklind - Full-Stack Roboticist" },
-    { property: "og:description", content: description },
-    { property: "og:url", content: "https://cameron.tacklind.com" },
-    { name: "twitter:card", content: "summary" },
-    { name: "twitter:title", content: "Cameron Tacklind - Full-Stack Roboticist" },
-    { name: "twitter:description", content: description },
-  ];
-};
+export const meta: Route.MetaFunction = () =>
+  pageMeta({ title: SITE.title, description: SITE.description, path: "/" });
 
 const SPOTS = [
   { baseX: 25, baseY: 0 },
