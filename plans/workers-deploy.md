@@ -46,8 +46,19 @@ Bring cameron.tacklind.com's build and deploy in line with the newer sites
 - Old Pages project stays until Cameron explicitly says to delete it.
 - No Cloudflare / DNS / ops apply without Cameron's yes for that exact change.
 - `plans/` is tracked in this repo (not gitignored), so this plan is committed.
-- blake.tacklind.com and tacklind.com need the same move; out of scope here
-  unless Cameron asks.
+- blake.tacklind.com and tacklind.com should move to Workers too (Cameron,
+  2026-11-15). Separate follow-up, not this thread's branch.
+- **No deployment changes yet** (2026-11-15): the redesign needs real photos
+  first. Prep everything on `workers-deploy` (Phases 1–2) and draft the ops
+  change, but don't push a deploy change, touch ops, Cloudflare or DNS until
+  Cameron says go.
+- Merge order: `scrolling` → `master` first, then this branch rebased onto it.
+- Keeping the Pages project is not a priority: letting the cutover delete it
+  (option b) is fine *if downtime stays low*. So no ops code change; the
+  dry-run order of the cutover apply is what matters.
+- Favicon + OG card: yes, done before release (Phase 1 step 4).
+- Workers Builds setup: Claude drives Cameron's browser (with a yes at the
+  time), using the `cloudflare-workers-builds` skill.
 
 ## Findings / gotchas
 
@@ -57,7 +68,7 @@ Bring cameron.tacklind.com's build and deploy in line with the newer sites
   `src/providers/pages.ts` `apply`). A Pages project can only be declared on a
   domain entry (`expand/handlers/pages.ts` throws "pages requires domain
   context"), and that always attaches the domain to it. So there is currently
-  no way to say "keep this project, no domain". See open question 2.
+  no way to say "keep this project, no domain". Cameron accepted the delete.
 - The worker can be provisioned without touching the domain: a top-level
   `- worker: { name, external: true, provision: true }` entry (the form used
   in `config/clients/julie.yaml`) creates the empty worker only. That lets
@@ -78,7 +89,9 @@ Bring cameron.tacklind.com's build and deploy in line with the newer sites
 
 ## Plan / steps
 
-### Phase 0: plan (this step) — **current**
+### Phase 0: plan — done
+
+### Phase 1 — **current**
 
 ### Phase 1: toolchain (repo only, no infra)
 
@@ -137,10 +150,9 @@ Order chosen so the live site never goes down:
    status 404 for an unknown path, trailing-slash redirect, assets cached.
 4. **Ops change B — move the domain**: `cameron.tacklind.com` entry from
    `pages:` to `worker: { name, external: true, provision: true }` (and drop
-   the top-level entry from A), *plus* whatever keeps the Pages project alive
-   (open question 2). Dry-run, read the delete/create order, show Cameron,
+   the top-level entry from A), This also makes ops delete the Pages project
+   (accepted, see decisions). Dry-run, read the delete/create order, show Cameron,
    apply on yes. Verify the live domain immediately.
-5. **Later, on Cameron's word only**: delete the Pages project (ops change C).
 
 ### Merge order
 
@@ -155,41 +167,25 @@ for the production deploy, so the cutover waits for both merges.
 
 - [x] Orientation: repo, ssg-base, TWILL, ops worker/pages handlers, redesign thread
 - [x] Plan written
-- [ ] Cameron's go-ahead on the plan and open questions
+- [x] Cameron's answers (2026-11-15): prep only, no deploy changes yet
 - [ ] Phase 1 toolchain
 - [ ] Phase 2 deploy config + README
 - [ ] Phase 3 A: provision worker (staged → yes → applied)
 - [ ] Phase 3: Workers Builds connected
 - [ ] Phase 3: verified on workers.dev
 - [ ] Phase 3 B: domain moved (staged → yes → applied), live site verified
-- [ ] Phase 3 C: Pages project deleted (only when Cameron says)
 - [ ] Note the same follow-up for blake.tacklind.com and tacklind.com
 
 ## Open questions for the user
 
-1. **Merge order**: OK to wait for `scrolling` → `master` before this merges
-   (recommended), or should this go first and the redesign rebase onto it?
-2. **Keeping the Pages project after the domain moves** (ops would otherwise
-   delete it). Options:
-   - (a) *Recommended*: a small ops code change, its own commit, that lets a
-     Pages project be declared with no custom domain (e.g. a top-level
-     `- pages: cameron-tacklind-com`), so ops keeps it and the URL
-     `cameron-tacklind-com.pages.dev` keeps working as a rollback target.
-     Also useful for blake/tacklind.com later.
-   - (b) Let ops delete the Pages project in the same apply as the cutover
-     (no rollback target, simplest).
-   - (c) Park it on a spare hostname (e.g. `pages.cameron.tacklind.com`).
-     Works with no code change but leaves cruft in DNS.
-3. **Icons/OG card**: design a favicon + OG card now with ssg-base's
-   `bun run icons`, or keep the site's current (none) and do it later?
-4. **Workers Builds setup**: will you click it in the dashboard from my table,
-   or do you want me to drive your browser for it (with your yes)?
+- None open. Waiting on Cameron's go for the cutover (after photos land on
+  `scrolling` and it merges).
 
 ## Things not to do
 
 - Don't apply ops, touch DNS, or edit Cloudflare without a per-change yes.
-- Don't swap `pages:` → `worker:` without handling question 2 (it deletes
-  the Pages project).
+- Don't apply the cutover without reading the dry-run's delete/create order
+  first (it also deletes the Pages project; keep the gap short).
 - Don't push `workers-deploy` while `deploy.yml` still exists if a Pages
   preview deploy isn't wanted.
 - Don't rewrite or force-push `scrolling`; it belongs to the redesign thread.
