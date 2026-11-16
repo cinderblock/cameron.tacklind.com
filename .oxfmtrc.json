@@ -4,5 +4,9 @@
   "tabWidth": 2,
   "semi": true,
   "singleQuote": false,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "ignorePatterns": [
+    "app/data/claude-activity.json",
+    ".claude/settings.local.json"
+  ]
 }
