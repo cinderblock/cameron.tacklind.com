@@ -1,17 +1,6 @@
-import {
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-} from "react-router";
-import type { LinksFunction, MetaFunction } from "react-router";
-import "@fontsource-variable/inter";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import "@fontsource-variable/inter/index.css";
 import "./styles/global.css";
-
-export const links: LinksFunction = () => {
-  return [];
-};
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,6 +8,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="theme-color"
+          content="#fafafa"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#0f0f1a"
+          media="(prefers-color-scheme: dark)"
+        />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link
+          rel="icon"
+          href="/favicon-32.png"
+          sizes="32x32"
+          type="image/png"
+        />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <Meta />
         <Links />
         {import.meta.env.DEV && (

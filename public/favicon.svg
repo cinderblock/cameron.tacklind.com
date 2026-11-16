@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The site icon: the home page's three gradient spots behind a monogram.
+       Edit it, then run `bun run icons`. -->
+  <defs>
+    <radialGradient id="g1" cx="25%" cy="0%" r="75%">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="85%" cy="25%" r="70%">
+      <stop offset="0" stop-color="#1e78ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#1e78ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="40%" cy="100%" r="75%">
+      <stop offset="0" stop-color="#a064ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#a064ff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- `bun run icons` squares this clip (#bg) for the iOS icon. -->
+    <clipPath id="clip"><rect id="bg" width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <style>
+    /* Inter for `bun run icons`; browsers showing the SVG itself use system-ui. */
+    @font-face {
+      font-family: "Inter Variable";
+      font-weight: 100 900;
+      src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+    }
+    text { font-family: "Inter Variable", "Inter", system-ui, sans-serif; }
+  </style>
+  <g clip-path="url(#clip)">
+    <rect width="512" height="512" fill="#0f0f1a"/>
+    <rect width="512" height="512" fill="url(#g1)"/>
+    <rect width="512" height="512" fill="url(#g2)"/>
+    <rect width="512" height="512" fill="url(#g3)"/>
+  </g>
+  <text x="256" y="338" text-anchor="middle" font-size="240" font-weight="750" letter-spacing="-12" fill="#ffffff">CT</text>
+</svg>

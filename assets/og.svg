@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <!-- The social card (og:image). Edit it, then run `bun run icons`. -->
+  <style>
+    @font-face {
+      font-family: "Inter Variable";
+      font-weight: 100 900;
+      src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+    }
+    text { font-family: "Inter Variable", sans-serif; }
+  </style>
+  <defs>
+    <radialGradient id="g1" cx="25%" cy="0%" r="60%">
+      <stop offset="0" stop-color="#10c88c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#10c88c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="80%" cy="20%" r="60%">
+      <stop offset="0" stop-color="#1e78ff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#1e78ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="50%" cy="95%" r="60%">
+      <stop offset="0" stop-color="#a064ff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#a064ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0f0f1a"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+  <rect width="1200" height="630" fill="url(#g3)"/>
+  <text x="96" y="330" font-size="104" font-weight="700" letter-spacing="-2" fill="#f0f0f0">Cameron Tacklind</text>
+  <text x="96" y="410" font-size="44" font-weight="500" fill="#c8c8d8">Complete AI Stack Roboticist</text>
+  <text x="96" y="470" font-size="32" fill="#a0a0b0">From BLDC to LLMs, from robots to reason.</text>
+  <text x="96" y="560" font-size="28" fill="#7a7a90">cameron.tacklind.com</text>
+</svg>
