@@ -518,8 +518,8 @@ export default function Home() {
         <div className="section-inner">
           <figure className="section-figure">
             <img
-              src="/placeholders/maker.svg"
-              alt="Placeholder for maker work — swap in a photo of fabrication, PCBs, 3D prints, or workshop."
+              src="/photos/maker.jpg"
+              alt="Macro photo of a custom ATmega32u4 PCB stacked on a green carrier board with hand-soldered yellow jumper wires."
               loading="lazy"
             />
           </figure>
