@@ -488,8 +488,8 @@ export default function Home() {
         <div className="section-inner">
           <figure className="section-figure">
             <img
-              src="/placeholders/artist.svg"
-              alt="Placeholder for art installation — swap in a photo of RadiaLumia, OPUS, or another installation."
+              src="/photos/artist.jpg"
+              alt="Large-scale circular LED canopy art installation glowing cyan and blue at night."
               loading="lazy"
             />
           </figure>
@@ -548,8 +548,8 @@ export default function Home() {
         <div className="section-inner">
           <figure className="section-figure">
             <img
-              src="/placeholders/first.svg"
-              alt="Placeholder for FIRST Robotics — swap in a photo from competition, mentoring, or volunteering."
+              src="/photos/first.jpg"
+              alt="Cameron and fellow FIRST Robotics volunteers and judges surrounded by yellow game pieces on the competition field."
               loading="lazy"
             />
           </figure>
