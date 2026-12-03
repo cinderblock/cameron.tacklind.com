@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MetaFunction } from "react-router";
 import {
   Github,
@@ -9,6 +9,7 @@ import {
   Instagram,
   ChevronDown,
   ArrowUpRight,
+  X,
 } from "lucide-react";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
 
@@ -100,30 +101,315 @@ function useGradientMouse() {
   }, []);
 }
 
-function handleTooltipTap(e: React.MouseEvent<HTMLSpanElement>) {
-  const trigger = e.currentTarget;
+type TaglineKey = "complete" | "ai" | "stack" | "roboticist";
 
-  document.querySelectorAll(".tooltip-trigger").forEach((el) => {
-    if (el !== trigger && el instanceof HTMLElement) el.blur();
+const TAGLINE_WORDS: { key: TaglineKey; label: string }[] = [
+  { key: "complete", label: "Complete" },
+  { key: "ai", label: "AI" },
+  { key: "stack", label: "Stack" },
+  { key: "roboticist", label: "Roboticist" },
+];
+
+function TaglineDetailContent({ word }: { word: TaglineKey }) {
+  switch (word) {
+    case "complete":
+      return (
+        <dl className="tagline-grid">
+          <div className="tagline-row">
+            <dt className="tagline-label">Artist</dt>
+            <dd className="tagline-value">
+              <a href="https://www.foldhaus.com/radialumia" target="_blank" rel="noopener noreferrer">RadiaLumia</a>,{" "}
+              <a href="https://www.indiegogo.com/projects/opus-burning-man-2019" target="_blank" rel="noopener noreferrer">OPUS</a>,{" "}
+              <a href="https://www.indiegogo.com/projects/incenter-burning-man-2022" target="_blank" rel="noopener noreferrer">INCENTER</a>,{" "}
+              <a href="https://www.entheosrising.org/empyrean-gate-art-installation" target="_blank" rel="noopener noreferrer" style={{ whiteSpace: "nowrap" }}>The Empyrean Gate</a>,{" "}
+              <a href="https://www.instagram.com/p/DIAP3VMyT63/" target="_blank" rel="noopener noreferrer" style={{ whiteSpace: "nowrap" }}>Out The Other</a>
+            </dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Maker</dt>
+            <dd className="tagline-value">3D, PCBs, Metal, Fabric, Wood</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Languages</dt>
+            <dd className="tagline-value">
+              Français y{" "}
+              <a href="https://www.duolingo.com/profile/cinderblock63" target="_blank" rel="noopener noreferrer" style={{ whiteSpace: "nowrap" }}>
+                aprendiendo Español
+              </a>
+            </dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Design</dt>
+            <dd className="tagline-value">SolidWorks, Altium, Mathematica</dd>
+          </div>
+        </dl>
+      );
+    case "ai":
+      return (
+        <dl className="tagline-grid">
+          <div className="tagline-row">
+            <dt className="tagline-label">Tools</dt>
+            <dd className="tagline-value">Claude Code, MCP, Codex</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Models</dt>
+            <dd className="tagline-value">Claude, GPT, Local</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Agents</dt>
+            <dd className="tagline-value">Autonomous, Multi-Agent, Workflows</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Physical</dt>
+            <dd className="tagline-value">Robot control, Vision, Embodied</dd>
+          </div>
+        </dl>
+      );
+    case "stack":
+      return (
+        <dl className="tagline-grid">
+          <div className="tagline-row">
+            <dt className="tagline-label">Hardware</dt>
+            <dd className="tagline-value">ARM, ESP, AVR, Buck/Boost, Clocks</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Firmware</dt>
+            <dd className="tagline-value">C/C++, Assembly, GCC, Linkers</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Software</dt>
+            <dd className="tagline-value">Linux, Cloud, Node.js, TypeScript</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Interfaces</dt>
+            <dd className="tagline-value">
+              React,{" "}
+              <a href="https://www.npmjs.com/package/react-smoothie" target="_blank" rel="noopener noreferrer">
+                Realtime Charts
+              </a>
+              , Electron
+            </dd>
+          </div>
+        </dl>
+      );
+    case "roboticist":
+      return (
+        <dl className="tagline-grid">
+          <div className="tagline-row">
+            <dt className="tagline-label">Control</dt>
+            <dd className="tagline-value">BLDC, Kalman, Kane, Full State</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label">Domains</dt>
+            <dd className="tagline-value">Medical, Wearable, Personal, Commercial, Home, Whimsy, Art</dd>
+          </div>
+          <div className="tagline-row">
+            <dt className="tagline-label first-logo-label">
+              <a href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer" aria-label="FIRST Robotics">
+                <img src="/first-logo.png" alt="FIRST" className="first-logo first-logo-light" loading="lazy" />
+                <img src="/first-logo-dark.png" alt="FIRST" className="first-logo first-logo-dark" loading="lazy" />
+              </a>
+            </dt>
+            <dd className="tagline-value">
+              <ul className="first-roles">
+                <li>
+                  <strong>Alum</strong> — Team 8 ·{" "}
+                  <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer" className="award-link">
+                    <Trophy size={13} aria-hidden="true" />
+                    2006 Regional Winner
+                  </a>
+                </li>
+                <li>
+                  <strong>Mentor</strong> — Bloomhouse teams
+                </li>
+                <li>
+                  <strong>Volunteer</strong> — Since 2015 ·{" "}
+                  <a href="https://www.thebluealliance.com/event/2023casj#awards" target="_blank" rel="noopener noreferrer" className="award-link">
+                    <Trophy size={13} aria-hidden="true" />
+                    2023 Volunteer of the Year
+                  </a>
+                </li>
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      );
+  }
+}
+
+function TaglineExplorer() {
+  const [pinnedWord, setPinnedWord] = useState<TaglineKey | null>(null);
+  const [hoveredWord, setHoveredWord] = useState<TaglineKey | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Record<TaglineKey, HTMLButtonElement | null>>({
+    complete: null,
+    ai: null,
+    stack: null,
+    roboticist: null,
   });
-  trigger.focus();
+  const closeTimerRef = useRef<number | null>(null);
+  const switchTimerRef = useRef<number | null>(null);
 
-  const tooltip = trigger.nextElementSibling as HTMLElement | null;
-  if (!tooltip?.id) return;
+  const activeWord = pinnedWord ?? hoveredWord;
 
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const triggerRect = trigger.getBoundingClientRect();
-    const tooltipRect = tooltip.getBoundingClientRect();
-    if (tooltipRect.width === 0) return;
-    const arrowX = triggerRect.left + triggerRect.width / 2 - tooltipRect.left;
-    let styleEl = document.getElementById("tooltip-arrow-style") as HTMLStyleElement | null;
-    if (!styleEl) {
-      styleEl = document.createElement("style");
-      styleEl.id = "tooltip-arrow-style";
-      document.head.appendChild(styleEl);
+  const clearTimers = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
-    styleEl.textContent = `#${tooltip.id}::before { left: ${arrowX}px !important; }`;
-  }));
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) {
+        clearTimers();
+        setPinnedWord(null);
+        setHoveredWord(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        clearTimers();
+        setPinnedWord(null);
+        setHoveredWord(null);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearTimers();
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const handleWordPointerEnter = (word: TaglineKey, e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || pinnedWord !== null) return;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+    if (hoveredWord === null) {
+      setHoveredWord(word);
+    } else if (hoveredWord !== word) {
+      switchTimerRef.current = window.setTimeout(() => {
+        setHoveredWord(word);
+        switchTimerRef.current = null;
+      }, 100);
+    }
+  };
+
+  const handleWordPointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+  };
+
+  const handleContainerPointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const handleContainerPointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || pinnedWord !== null) return;
+    clearTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setHoveredWord(null);
+      closeTimerRef.current = null;
+    }, 220);
+  };
+
+  const handleWordClick = (word: TaglineKey) => {
+    clearTimers();
+    setPinnedWord((prev) => (prev === word ? null : word));
+    setHoveredWord(null);
+  };
+
+  const handleWordKeyDown = (index: number, e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const nextIndex = (index + (e.key === "ArrowRight" ? 1 : -1) + TAGLINE_WORDS.length) % TAGLINE_WORDS.length;
+      const nextWord = TAGLINE_WORDS[nextIndex].key;
+      buttonRefs.current[nextWord]?.focus();
+      setPinnedWord(nextWord);
+      setHoveredWord(null);
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="tagline-explorer"
+      onPointerEnter={handleContainerPointerEnter}
+      onPointerLeave={handleContainerPointerLeave}
+    >
+      <div className="tagline" role="group" aria-label="Complete AI Stack Roboticist">
+        {TAGLINE_WORDS.map(({ key, label }, index) => {
+          const isActive = activeWord === key;
+          return (
+            <button
+              key={key}
+              ref={(el) => {
+                buttonRefs.current[key] = el;
+              }}
+              type="button"
+              className={`tagline-word${isActive ? " is-active" : ""}`}
+              aria-expanded={isActive}
+              aria-controls="tagline-detail-panel"
+              onClick={() => handleWordClick(key)}
+              onPointerEnter={(e) => handleWordPointerEnter(key, e)}
+              onPointerLeave={handleWordPointerLeave}
+              onKeyDown={(e) => handleWordKeyDown(index, e)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="tagline-stage">
+        {activeWord ? (
+          <div
+            id="tagline-detail-panel"
+            className="tagline-card"
+            role="region"
+            aria-label={`${TAGLINE_WORDS.find((w) => w.key === activeWord)?.label} details`}
+          >
+            <TaglineDetailContent word={activeWord} />
+            {pinnedWord !== null && (
+              <button
+                type="button"
+                className="tagline-close"
+                aria-label="Close details"
+                onClick={() => {
+                  clearTimers();
+                  setPinnedWord(null);
+                  setHoveredWord(null);
+                }}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="tagline-hint">Hover or tap a word to unpack</p>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function scrollToId(id: string) {
@@ -141,156 +427,7 @@ export default function Home() {
         <div className="hero-inner">
           <h1>Cameron Tacklind</h1>
           <p className="intro">from Robots to Reason</p>
-          <p className="tagline">
-            <span className="tooltip-wrapper">
-              <span
-                className="tooltip-trigger"
-                tabIndex={0}
-                aria-describedby="complete-tooltip"
-                onClick={handleTooltipTap}
-              >
-                Complete
-              </span>
-              <span className="tooltip" id="complete-tooltip" role="tooltip">
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Artist</span>
-                  <span className="tooltip-value">
-                    <a href="https://www.foldhaus.com/radialumia" target="_blank" rel="noopener noreferrer">RadiaLumia</a>,{" "}
-                    <a href="https://www.indiegogo.com/projects/opus-burning-man-2019" target="_blank" rel="noopener noreferrer">OPUS</a>,{" "}
-                    <a href="https://www.indiegogo.com/projects/incenter-burning-man-2022" target="_blank" rel="noopener noreferrer">INCENTER</a>,{" "}
-                    <a href="https://www.entheosrising.org/empyrean-gate-art-installation" target="_blank" rel="noopener noreferrer" style={{whiteSpace: "nowrap"}}>The Empyrean Gate</a>,{" "}
-                    <a href="https://www.instagram.com/p/DIAP3VMyT63/" target="_blank" rel="noopener noreferrer" style={{whiteSpace: "nowrap"}}>Out The Other</a>
-                  </span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Maker</span>
-                  <span className="tooltip-value">3D, PCBs, Metal, Fabric, Wood</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Languages</span>
-                  <span className="tooltip-value">Français y <a href="https://www.duolingo.com/profile/cinderblock63" target="_blank" rel="noopener noreferrer" style={{whiteSpace: "nowrap"}}>aprendiendo Español</a></span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Design</span>
-                  <span className="tooltip-value">SolidWorks, Altium, Mathematica</span>
-                </span>
-              </span>
-            </span>{" "}
-            <span className="tooltip-wrapper">
-              <span
-                className="tooltip-trigger"
-                tabIndex={0}
-                aria-describedby="ai-tooltip"
-                onClick={handleTooltipTap}
-              >
-                AI
-              </span>
-              <span className="tooltip" id="ai-tooltip" role="tooltip">
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Tools</span>
-                  <span className="tooltip-value">Claude Code, MCP, Codex</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Models</span>
-                  <span className="tooltip-value">Claude, GPT, Local</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Agents</span>
-                  <span className="tooltip-value">Autonomous, Multi-Agent, Workflows</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Physical</span>
-                  <span className="tooltip-value">Robot control, Vision, Embodied</span>
-                </span>
-              </span>
-            </span>{" "}
-            <span className="tooltip-wrapper">
-              <span
-                className="tooltip-trigger"
-                tabIndex={0}
-                aria-describedby="stack-tooltip"
-                onClick={handleTooltipTap}
-              >
-                Stack
-              </span>
-              <span className="tooltip" id="stack-tooltip" role="tooltip">
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Hardware</span>
-                  <span className="tooltip-value">ARM, ESP, AVR, Buck/Boost, Clocks</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Firmware</span>
-                  <span className="tooltip-value">C/C++, Assembly, GCC, Linkers</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Software</span>
-                  <span className="tooltip-value">Linux, Cloud, Node.js, TypeScript</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Interfaces</span>
-                  <span className="tooltip-value">React, <a href="https://www.npmjs.com/package/react-smoothie" target="_blank" rel="noopener noreferrer">Realtime Charts</a>, Electron</span>
-                </span>
-              </span>
-            </span>{" "}
-            <span className="tooltip-wrapper">
-              <span
-                className="tooltip-trigger"
-                tabIndex={0}
-                aria-describedby="roboticist-tooltip"
-                onClick={handleTooltipTap}
-              >
-                Roboticist
-              </span>
-              <span className="tooltip" id="roboticist-tooltip" role="tooltip">
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Control</span>
-                  <span className="tooltip-value">BLDC, Kalman, Kane, Full State</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label">Domains</span>
-                  <span className="tooltip-value">Medical, Wearable, Personal, Commercial, Home, Whimsy, Art</span>
-                </span>
-                <span className="tooltip-row">
-                  <span className="tooltip-label first-logo-label">
-                    <a href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
-                      <img src="/first-logo.png" alt="FIRST" className="first-logo first-logo-light" loading="lazy" />
-                      <img src="/first-logo-dark.png" alt="FIRST" className="first-logo first-logo-dark" loading="lazy" />
-                    </a>
-                  </span>
-                  <span className="tooltip-value">
-                    <span className="tooltip-wrapper nested">
-                      <span className="tooltip-trigger" tabIndex={0} aria-describedby="alum-tooltip">Alum</span>
-                      <span className="tooltip nested" id="alum-tooltip" role="tooltip">
-                        Team 8
-                        <br />
-                        <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer">
-                          <Trophy size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "0.25rem" }} aria-hidden="true" />
-                          2006 Regional Winner
-                        </a>
-                      </span>
-                    </span>
-                    ,{" "}
-                    <span className="tooltip-wrapper nested">
-                      <span className="tooltip-trigger" tabIndex={0} aria-describedby="mentor-tooltip">Mentor</span>
-                      <span className="tooltip nested" id="mentor-tooltip" role="tooltip">Bloomhouse teams</span>
-                    </span>
-                    , and{" "}
-                    <span className="tooltip-wrapper nested">
-                      <span className="tooltip-trigger" tabIndex={0} aria-describedby="volunteer-tooltip">Volunteer</span>
-                      <span className="tooltip nested" id="volunteer-tooltip" role="tooltip">
-                        Since 2015
-                        <br />
-                        <a href="https://www.thebluealliance.com/event/2023casj#awards" target="_blank" rel="noopener noreferrer">
-                          <Trophy size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: "0.25rem" }} aria-hidden="true" />
-                          2023 Volunteer of the Year
-                        </a>
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              </span>
-            </span>
-          </p>
+          <TaglineExplorer />
         </div>
         <button
           type="button"
