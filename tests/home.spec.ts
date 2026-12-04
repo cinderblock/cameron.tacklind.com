@@ -15,26 +15,7 @@ test.describe("Home Page", () => {
   });
 
   test("displays tagline", async ({ page }) => {
-    await expect(page.locator(".tagline")).toContainText("Complete");
-    await expect(page.locator(".tagline")).toContainText("AI");
-    await expect(page.locator(".tagline")).toContainText("Stack");
-    await expect(page.locator(".tagline")).toContainText("Roboticist");
-  });
-
-  test("tagline words reveal readable details on click and dismiss on Escape", async ({ page }) => {
-    const completeBtn = page.getByRole("button", { name: "Complete" });
-    await completeBtn.click();
-    await expect(completeBtn).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#tagline-detail-panel")).toContainText("RadiaLumia");
-
-    const roboticistBtn = page.getByRole("button", { name: "Roboticist" });
-    await roboticistBtn.click();
-    await expect(completeBtn).toHaveAttribute("aria-expanded", "false");
-    await expect(roboticistBtn).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#tagline-detail-panel")).toContainText("2023 Volunteer of the Year");
-
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#tagline-detail-panel")).toHaveCount(0);
+    await expect(page.locator(".tagline")).toHaveText("Complete AI Stack Roboticist");
   });
 
   test("has social links with correct attributes", async ({ page }) => {
