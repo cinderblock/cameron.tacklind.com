@@ -546,10 +546,10 @@ export default function Home() {
 
       <section id="first" className="snap section section-photo-right">
         <div className="section-inner">
-          <figure className="section-figure">
+          <figure className="section-figure portrait">
             <img
               src="/photos/first.jpg"
-              alt="Cameron and fellow FIRST Robotics volunteers and judges surrounded by yellow game pieces on the competition field."
+              alt="Cameron holding the 2023 FIRST Silicon Valley Regional Outstanding Volunteer of the Year trophy, wearing a FIRST Judge shirt and lanyard."
               loading="lazy"
             />
           </figure>
