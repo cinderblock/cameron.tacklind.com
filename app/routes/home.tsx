@@ -137,6 +137,24 @@ export default function Home() {
             <p className="section-body">
               Robots that think. Agents that build. Below, every Claude prompt I've logged.
             </p>
+            <dl className="ai-specs" aria-label="AI stack">
+              <div className="ai-spec">
+                <dt>Tools</dt>
+                <dd>Claude Code, MCP, Codex</dd>
+              </div>
+              <div className="ai-spec">
+                <dt>Models</dt>
+                <dd>Claude, GPT, Local</dd>
+              </div>
+              <div className="ai-spec">
+                <dt>Agents</dt>
+                <dd>Autonomous, Multi-Agent, Workflows</dd>
+              </div>
+              <div className="ai-spec">
+                <dt>Physical</dt>
+                <dd>Robot control, Vision, Embodied</dd>
+              </div>
+            </dl>
           </header>
           <ActivityHeatmap />
         </div>
@@ -154,10 +172,10 @@ export default function Home() {
           <div className="section-copy">
             <h2>Roboticist</h2>
             <p className="section-lede">
-              From BLDC motor control to Kalman filters and full-state estimators.
+              From BLDC motor control to Kalman filters, Kane's dynamics, and full-state estimators.
             </p>
             <p className="section-body">
-              Medical, wearable, commercial, home, whimsy, and art.
+              Medical, wearable, personal, commercial, home, whimsy, and art.
               Real-time control across every domain that moves.
             </p>
             <a
@@ -177,7 +195,7 @@ export default function Home() {
           <figure className="section-figure">
             <img
               src="/photos/artist.jpg"
-              alt="Large-scale circular LED canopy art installation glowing cyan and blue at night."
+              alt="The Empyrean Gate circular LED canopy art installation glowing cyan and blue at night."
               loading="lazy"
             />
           </figure>
@@ -187,8 +205,13 @@ export default function Home() {
               Art that lights up the desert.
             </p>
             <p className="section-body">
-              RadiaLumia. OPUS. INCENTER. The Empyrean Gate. Out The Other.
-              Large-scale interactive sculpture, built with the Foldhaus collective and friends.
+              RadiaLumia,{" "}
+              <a href="https://www.indiegogo.com/projects/opus-burning-man-2019" target="_blank" rel="noopener noreferrer">OPUS</a>,{" "}
+              <a href="https://www.indiegogo.com/projects/incenter-burning-man-2022" target="_blank" rel="noopener noreferrer">INCENTER</a>,{" "}
+              <a href="https://www.entheosrising.org/empyrean-gate-art-installation" target="_blank" rel="noopener noreferrer">The Empyrean Gate</a>,{" "}
+              and{" "}
+              <a href="https://www.instagram.com/p/DIAP3VMyT63/" target="_blank" rel="noopener noreferrer">Out The Other</a>.
+              {" "}Large-scale interactive sculpture, built with the Foldhaus collective and friends.
             </p>
             <a
               className="cta"
@@ -216,18 +239,28 @@ export default function Home() {
             <p className="section-lede">
               Built with 3D prints, PCBs, metal, fabric, and wood.
             </p>
-            <p className="section-body">
-              Hardware on ARM, ESP, and AVR. Firmware in C/C++ and assembly.
-              Software in TypeScript, Node, and the cloud. Interfaces in React and Electron.
-            </p>
-            <a
-              className="cta"
-              href="https://www.indiegogo.com/projects/opus-burning-man-2019"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              OPUS on Indiegogo <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
+            <dl className="section-specs" aria-label="Full stack">
+              <div className="section-spec">
+                <dt>Design</dt>
+                <dd>SolidWorks, Altium, Mathematica</dd>
+              </div>
+              <div className="section-spec">
+                <dt>Hardware</dt>
+                <dd>ARM, ESP, AVR, Buck/Boost, Clocks</dd>
+              </div>
+              <div className="section-spec">
+                <dt>Firmware</dt>
+                <dd>C/C++, Assembly, GCC, Linkers</dd>
+              </div>
+              <div className="section-spec">
+                <dt>Software</dt>
+                <dd>Linux, Cloud, Node.js, TypeScript</dd>
+              </div>
+              <div className="section-spec">
+                <dt>Interfaces</dt>
+                <dd>React, Realtime Charts, Electron</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
@@ -244,11 +277,17 @@ export default function Home() {
           <div className="section-copy">
             <h2>FIRST</h2>
             <p className="section-lede">
-              Team 8 alum. Bloomhouse mentor. 2023 Volunteer of the Year.
+              Team 8 alum. Bloomhouse mentor. Volunteer since 2015.
             </p>
             <p className="section-body">
-              Inspiration and Recognition of Science and Technology —
-              ten years of giving back to the community that got me started.
+              <a href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
+                For Inspiration and Recognition of Science and Technology
+              </a>{" "}
+              — from{" "}
+              <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer">
+                2006 Regional Winner
+              </a>{" "}
+              with Team 8 to mentoring Bloomhouse teams and giving back to the community that got me started.
             </p>
             <a
               className="cta"
@@ -277,7 +316,12 @@ export default function Home() {
             <p className="section-lede">
               Building something fun? Let's talk.
             </p>
-            <p className="section-body">Based in the San Francisco Bay Area.</p>
+            <p className="section-body">
+              Based in the San Francisco Bay Area. Français y{" "}
+              <a href="https://www.duolingo.com/profile/cinderblock63" target="_blank" rel="noopener noreferrer">
+                aprendiendo Español
+              </a>.
+            </p>
             <nav className="social-links" aria-label="Social links">
               <a
                 href="https://github.com/cinderblock"
