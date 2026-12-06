@@ -132,29 +132,12 @@ export default function Home() {
           <header className="section-copy ai-copy">
             <h2>AI</h2>
             <p className="section-lede">
-              Physical AI, before it had a name.
+              Building with agents, from software to physical robots.
             </p>
             <p className="section-body">
-              Robots that think. Agents that build. Below, every Claude prompt I've logged.
+              Autonomous and multi-agent workflows across Claude, GPT, and local models —
+              using Claude Code, MCP, and Codex for code, vision, and robot control.
             </p>
-            <dl className="ai-specs" aria-label="AI stack">
-              <div className="ai-spec">
-                <dt>Tools</dt>
-                <dd>Claude Code, MCP, Codex</dd>
-              </div>
-              <div className="ai-spec">
-                <dt>Models</dt>
-                <dd>Claude, GPT, Local</dd>
-              </div>
-              <div className="ai-spec">
-                <dt>Agents</dt>
-                <dd>Autonomous, Multi-Agent, Workflows</dd>
-              </div>
-              <div className="ai-spec">
-                <dt>Physical</dt>
-                <dd>Robot control, Vision, Embodied</dd>
-              </div>
-            </dl>
           </header>
           <ActivityHeatmap />
         </div>
@@ -172,11 +155,11 @@ export default function Home() {
           <div className="section-copy">
             <h2>Roboticist</h2>
             <p className="section-lede">
-              From BLDC motor control to Kalman filters, Kane's dynamics, and full-state estimators.
+              Real-time control, from BLDC motors to full-state estimation.
             </p>
             <p className="section-body">
-              Medical, wearable, personal, commercial, home, whimsy, and art.
-              Real-time control across every domain that moves.
+              Kalman filters, Kane's dynamics, and closed-loop hardware for medical devices,
+              wearables, commercial and personal products, home projects, whimsy, and art.
             </p>
             <a
               className="cta"
@@ -202,24 +185,23 @@ export default function Home() {
           <div className="section-copy">
             <h2>Artist</h2>
             <p className="section-lede">
-              Art that lights up the desert.
+              Large-scale interactive light and sculpture.
             </p>
             <p className="section-body">
-              RadiaLumia,{" "}
+              Built with Foldhaus and friends:{" "}
+              <a href="https://www.foldhaus.com/radialumia" target="_blank" rel="noopener noreferrer">RadiaLumia</a>,{" "}
               <a href="https://www.indiegogo.com/projects/opus-burning-man-2019" target="_blank" rel="noopener noreferrer">OPUS</a>,{" "}
               <a href="https://www.indiegogo.com/projects/incenter-burning-man-2022" target="_blank" rel="noopener noreferrer">INCENTER</a>,{" "}
-              <a href="https://www.entheosrising.org/empyrean-gate-art-installation" target="_blank" rel="noopener noreferrer">The Empyrean Gate</a>,{" "}
-              and{" "}
+              The Empyrean Gate, and{" "}
               <a href="https://www.instagram.com/p/DIAP3VMyT63/" target="_blank" rel="noopener noreferrer">Out The Other</a>.
-              {" "}Large-scale interactive sculpture, built with the Foldhaus collective and friends.
             </p>
             <a
               className="cta"
-              href="https://www.foldhaus.com/radialumia"
+              href="https://www.entheosrising.org/empyrean-gate-art-installation"
               target="_blank"
               rel="noopener noreferrer"
             >
-              RadiaLumia on Foldhaus <ArrowUpRight size={18} aria-hidden="true" />
+              The Empyrean Gate <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -237,7 +219,7 @@ export default function Home() {
           <div className="section-copy">
             <h2>Maker</h2>
             <p className="section-lede">
-              Built with 3D prints, PCBs, metal, fabric, and wood.
+              From CAD and bare PCBs to metal, fabric, and wood.
             </p>
             <dl className="section-specs" aria-label="Full stack">
               <div className="section-spec">
@@ -277,17 +259,17 @@ export default function Home() {
           <div className="section-copy">
             <h2>FIRST</h2>
             <p className="section-lede">
-              Team 8 alum. Bloomhouse mentor. Volunteer since 2015.
+              Team 8 alum, Bloomhouse mentor, and volunteer since 2015.
             </p>
             <p className="section-body">
               <a href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
                 For Inspiration and Recognition of Science and Technology
               </a>{" "}
-              — from{" "}
+              — from a{" "}
               <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer">
-                2006 Regional Winner
+                2006 Regional win
               </a>{" "}
-              with Team 8 to mentoring Bloomhouse teams and giving back to the community that got me started.
+              in high school to judging, inspecting robots, and mentoring local teams.
             </p>
             <a
               className="cta"
@@ -317,7 +299,9 @@ export default function Home() {
               Building something fun? Let's talk.
             </p>
             <p className="section-body">
-              Based in the San Francisco Bay Area. Français y{" "}
+              San Francisco Bay Area.
+              <br />
+              Français y{" "}
               <a href="https://www.duolingo.com/profile/cinderblock63" target="_blank" rel="noopener noreferrer">
                 aprendiendo Español
               </a>.

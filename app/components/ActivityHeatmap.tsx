@@ -117,8 +117,8 @@ export function ActivityHeatmap() {
       </div>
 
       <p className="heatmap-note">
-        My logs only go back to {loggedSince}. The real story starts earlier: I went all in on
-        Cursor in February 2025, and I haven't really looked at code myself since late 2025.
+        Logs only go back to {loggedSince}; I went all in on Cursor in February 2025 and haven't
+        really looked at code myself since late 2025.
       </p>
     </div>
   );
