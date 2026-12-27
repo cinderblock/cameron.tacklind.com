@@ -81,6 +81,34 @@ test.describe("Blower simulation", () => {
     await expect(sim.getByText("Pressure, kPa")).toBeVisible();
   });
 
+  test("stops turning when the drag ends", async ({ page }) => {
+    await page.goto("/");
+    const sim = page.locator("#roboticist");
+    await sim.scrollIntoViewIfNeeded();
+    await sim.getByRole("button", { name: "Pause simulation" }).click({ timeout: 20_000 });
+    const canvas = sim.locator("canvas");
+    const box = (await canvas.boundingBox())!;
+    // Only the middle: the page's moving background shows around the edges.
+    const clip = {
+      x: box.x + box.width / 4,
+      y: box.y + box.height / 4,
+      width: box.width / 2,
+      height: box.height / 2,
+    };
+    const before = await page.screenshot({ clip });
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.4, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, y, { steps: 5 });
+    await page.mouse.up();
+    // Two frames, so the last move is drawn.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const released = await page.screenshot({ clip });
+    expect(released.equals(before)).toBe(false);
+    await page.waitForTimeout(500);
+    expect((await page.screenshot({ clip })).equals(released)).toBe(true);
+  });
+
   test("starts paused with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

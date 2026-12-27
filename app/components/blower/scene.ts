@@ -400,7 +400,6 @@ export class BlowerScene {
     this.camera.up.set(0, 0, 1);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.copy(this.aim());
-    this.controls.enableDamping = true;
     this.controls.minDistance = 30;
     this.controls.maxDistance = 400;
     // The wheel, two fingers, and vertical swipes belong to the page.
