@@ -159,17 +159,17 @@ export default function Home() {
               wearables, commercial and personal products, home projects, whimsy, and art.
             </p>
             <p className="section-body">
-              Much of that work is proprietary or under NDA. This airflow simulation is one example I can
-              share.
+              Much of that work is proprietary or under NDA. A few I can share: this airflow
+              simulation, a{" "}
+              <a href="https://github.com/cinderblock/3-Phase-Driver" target="_blank" rel="noopener noreferrer">BLDC motor driver</a>,
+              signal analyzers for{" "}
+              <a href="https://github.com/cinderblock/saleae-stepper-analyzer" target="_blank" rel="noopener noreferrer">stepper motors</a>{" "}
+              and{" "}
+              <a href="https://github.com/cinderblock/saleae-quadrature-analyzer" target="_blank" rel="noopener noreferrer">encoders</a>,{" "}
+              <a href="https://github.com/TomSawyerLabs/mcu-hil" target="_blank" rel="noopener noreferrer">hardware-in-the-loop test boards</a>,
+              and a{" "}
+              <a href="https://www.npmjs.com/package/react-smoothie" target="_blank" rel="noopener noreferrer">real-time charting library</a>.
             </p>
-            <a
-              className="cta"
-              href="https://www.npmjs.com/package/react-smoothie"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Realtime charts on npm <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
           </div>
         </div>
       </section>
