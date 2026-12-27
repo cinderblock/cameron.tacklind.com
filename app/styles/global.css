@@ -126,6 +126,15 @@ body {
   width: 100%;
 }
 
+.hero-face {
+  width: clamp(8rem, 22vh, 11rem);
+  height: auto;
+  border-radius: 50%;
+  border: 3px solid var(--color-card);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.4);
+  margin-bottom: clamp(1rem, 3vh, 1.75rem);
+}
+
 .hero h1 {
   font-size: clamp(2.5rem, 8vw, 4rem);
   font-weight: 700;

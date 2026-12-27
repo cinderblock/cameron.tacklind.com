@@ -114,6 +114,13 @@ export default function Home() {
     <main className="page">
       <section id="hero" className="snap hero">
         <div className="hero-inner">
+          <img
+            className="hero-face"
+            src="/photos/face.jpg"
+            alt="Cameron smiling."
+            width={480}
+            height={480}
+          />
           <h1>Cameron Tacklind</h1>
           <p className="intro">from Robots to Reason</p>
           <p className="tagline">Complete AI Stack Roboticist</p>
