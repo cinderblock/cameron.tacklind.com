@@ -170,6 +170,16 @@ export default function Home() {
               and a{" "}
               <a href="https://www.npmjs.com/package/react-smoothie" target="_blank" rel="noopener noreferrer">real-time charting library</a>.
             </p>
+            <figure className="section-inset">
+              <img
+                src="/photos/motor-driver.jpg"
+                alt="Round green circuit board marked Last Mile Robotics 3 Phase Motor Driver, mounted on the back of a brushless motor."
+                width={800}
+                height={800}
+                loading="lazy"
+              />
+              <figcaption>The BLDC driver, mounted on its motor.</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -213,7 +223,7 @@ export default function Home() {
           <figure className="section-figure">
             <img
               src="/photos/maker.jpg"
-              alt="Macro photo of a custom ATmega32u4 PCB stacked on a green carrier board with hand-soldered yellow jumper wires."
+              alt="Close-up of a red ATmega32U4 microcontroller board hand-wired to a green single-board computer with yellow jumper wires."
               loading="lazy"
             />
           </figure>
