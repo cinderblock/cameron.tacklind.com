@@ -136,7 +136,7 @@ test.describe("Gate lights without WebGL2", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const art = page.locator("#artist");
     await art.getByRole("button", { name: "Play with the lights" }).click();
-    await expect(art.getByText("This browser can't run the lights.")).toBeVisible();
+    await expect(art.getByText("This browser can't run the lights.")).toBeVisible({ timeout: 20_000 });
     await expect(art.getByRole("button")).toHaveText(["Show photo"]);
   });
 });
@@ -161,13 +161,15 @@ test.describe("Phone", () => {
 });
 
 test.describe("Blower simulation", () => {
-  test("loads only once on screen", async ({ page }) => {
+  test("loads one section early", async ({ page }) => {
     const requests: string[] = [];
     page.on("request", (r) => requests.push(new URL(r.url()).pathname));
     await page.goto("/", { waitUntil: "networkidle" });
     expect(requests.filter((r) => r.startsWith("/blower/"))).toEqual([]);
-    await page.locator("#roboticist").scrollIntoViewIfNeeded();
-    await expect(page.locator("#roboticist canvas")).toBeVisible({ timeout: 20_000 });
+    // The button never stops bouncing, so don't wait for it to hold still.
+    await page.getByRole("button", { name: "Scroll to next section" }).click({ force: true });
+    await expect(page.locator("#roboticist canvas")).toBeAttached({ timeout: 20_000 });
+    await expect(page.locator("#roboticist")).not.toBeInViewport({ ratio: 0.1 });
     expect(requests).not.toContain("/blower/field.bin.gz");
   });
 

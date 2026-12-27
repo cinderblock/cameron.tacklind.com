@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { load, type Bundle } from "./blower/data";
 import "./blower/player.css";
 
-const BlowerPlayer = lazy(() => import("./blower/BlowerPlayer"));
+const importPlayer = () => import("./blower/BlowerPlayer");
+const BlowerPlayer = lazy(importPlayer);
 
 const Still = ({ status }: { status?: string }) => (
   <>
@@ -22,7 +23,7 @@ const Still = ({ status }: { status?: string }) => (
   </>
 );
 
-/** An interactive airflow simulation. Shows a still picture until it is on screen and its data has loaded. */
+/** An interactive airflow simulation. Shows a still picture until it has loaded, which starts one section early. */
 export function BlowerSim() {
   const root = useRef<HTMLDivElement>(null);
   const [bundle, setBundle] = useState<Bundle | null>(null);
@@ -37,18 +38,21 @@ export function BlowerSim() {
         return;
       }
       setStatus("Loading the simulation…");
-      load().then(setBundle, (error: unknown) => {
+      Promise.all([load(), importPlayer()]).then(([data]) => setBundle(data), (error: unknown) => {
         console.error(error);
         setStatus("The 3D simulation didn't load.");
       });
     };
+    const { connection } = navigator as { connection?: { saveData: boolean } };
+    const saveData = connection?.saveData;
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.clearTimeout(timer);
         // Scrolling straight past should not download it.
         if (entry.isIntersecting) timer = window.setTimeout(start, 400);
       },
-      { threshold: 0.25 },
+      // Reaching the section above counts. Margins only apply to the element that scrolls, so name it.
+      { root: root.current!.closest(".page"), rootMargin: saveData ? "0px" : "0px 0px 50% 0px" },
     );
     observer.observe(root.current!);
     return () => {
