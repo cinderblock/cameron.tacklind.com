@@ -321,11 +321,17 @@ export default function Home() {
               Building something fun? Let's talk.
             </p>
             <p className="section-body">
-              San Francisco Bay Area.
+              San Francisco Bay Area native.
               <br />
-              Français y{" "}
-              <a href="https://www.duolingo.com/profile/cinderblock63" target="_blank" rel="noopener noreferrer">
-                aprendiendo Español
+              <span lang="fr">Je parle français.</span>
+              <br />
+              <a
+                href="https://www.duolingo.com/profile/cinderblock63"
+                target="_blank"
+                rel="noopener noreferrer"
+                lang="es"
+              >
+                Aprendiendo español
               </a>.
             </p>
             <EmailLink />
