@@ -6,7 +6,7 @@ test.describe("Home Page", () => {
   });
 
   test("has correct title", async ({ page }) => {
-    await expect(page).toHaveTitle("Cameron Tacklind - Complete AI Stack Roboticist");
+    await expect(page).toHaveTitle("Cameron Tacklind - Full-Stack Roboticist");
   });
 
   test("displays name heading", async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe("Home Page", () => {
   });
 
   test("displays tagline", async ({ page }) => {
-    await expect(page.locator(".tagline")).toHaveText("Complete AI Stack Roboticist");
+    await expect(page.locator(".tagline")).toHaveText("Full-Stack Roboticist");
   });
 
   test("has social links with correct attributes", async ({ page }) => {
@@ -27,24 +27,20 @@ test.describe("Home Page", () => {
     const linkedinLink = page.getByLabel("LinkedIn Profile");
     await expect(linkedinLink).toBeVisible();
     await expect(linkedinLink).toHaveAttribute("target", "_blank");
-
-    const emailLink = page.getByLabel("Email me");
-    await expect(emailLink).toBeVisible();
-    await expect(emailLink).toHaveAttribute("href", "mailto:cameron@tacklind.com");
   });
 
   test("has proper meta description", async ({ page }) => {
     const metaDescription = page.locator('meta[name="description"]');
     await expect(metaDescription).toHaveAttribute(
       "content",
-      "Complete AI Stack Roboticist in the San Francisco Bay Area. From BLDC to LLMs, from robots to reason."
+      "Full-Stack Roboticist in the San Francisco Bay Area. From BLDC to LLMs, from robots to reason."
     );
   });
 
   test("has Open Graph tags", async ({ page }) => {
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "Cameron Tacklind - Complete AI Stack Roboticist"
+      "Cameron Tacklind - Full-Stack Roboticist"
     );
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
       "content",
@@ -70,6 +66,29 @@ for (const [locale, timezoneId] of [["de-DE", "Pacific/Auckland"], ["en-US", "Pa
     });
   });
 }
+
+test.describe("Email address", () => {
+  test("opens an email, and copies", async ({ page, context, browserName }) => {
+    if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("link", { name: "cameron@tacklind.com" })).toHaveAttribute(
+      "href",
+      "mailto:cameron@tacklind.com"
+    );
+    await page.getByRole("button", { name: "Copy email address" }).click();
+    await expect(page.locator(".email-status")).toHaveText("Copied");
+    if (browserName === "chromium")
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("cameron@tacklind.com");
+  });
+
+  test("selects the address when the browser refuses to copy", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Copy email address" }).click();
+    await expect(page.locator(".email-status")).toHaveText("Selected, ready to copy");
+    expect(await page.evaluate(() => String(getSelection()))).toBe("cameron@tacklind.com");
+  });
+});
 
 test.describe("Phone", () => {
   test.use({ viewport: { width: 393, height: 659 } });

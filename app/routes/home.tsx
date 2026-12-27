@@ -3,7 +3,6 @@ import type { MetaFunction } from "react-router";
 import {
   Github,
   Linkedin,
-  Mail,
   Facebook,
   Trophy,
   Instagram,
@@ -11,21 +10,22 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
+import { EmailLink } from "../components/EmailLink";
 import { BlowerSim } from "../components/BlowerSim";
 
 export const meta: MetaFunction = () => {
   const description =
-    "Complete AI Stack Roboticist in the San Francisco Bay Area. From BLDC to LLMs, from robots to reason.";
+    "Full-Stack Roboticist in the San Francisco Bay Area. From BLDC to LLMs, from robots to reason.";
   return [
-    { title: "Cameron Tacklind - Complete AI Stack Roboticist" },
+    { title: "Cameron Tacklind - Full-Stack Roboticist" },
     { name: "description", content: description },
     { name: "author", content: "Cameron Tacklind" },
     { property: "og:type", content: "website" },
-    { property: "og:title", content: "Cameron Tacklind - Complete AI Stack Roboticist" },
+    { property: "og:title", content: "Cameron Tacklind - Full-Stack Roboticist" },
     { property: "og:description", content: description },
     { property: "og:url", content: "https://cameron.tacklind.com" },
     { name: "twitter:card", content: "summary" },
-    { name: "twitter:title", content: "Cameron Tacklind - Complete AI Stack Roboticist" },
+    { name: "twitter:title", content: "Cameron Tacklind - Full-Stack Roboticist" },
     { name: "twitter:description", content: description },
   ];
 };
@@ -122,8 +122,8 @@ export default function Home() {
             height={480}
           />
           <h1>Cameron Tacklind</h1>
+          <p className="tagline">Full-Stack Roboticist</p>
           <p className="intro">from Robots to Reason</p>
-          <p className="tagline">Complete AI Stack Roboticist</p>
         </div>
         <button
           type="button"
@@ -324,6 +324,7 @@ export default function Home() {
                 aprendiendo Español
               </a>.
             </p>
+            <EmailLink />
             <nav className="social-links" aria-label="Social links">
               <a
                 href="https://github.com/cinderblock"
@@ -348,9 +349,6 @@ export default function Home() {
                 aria-label="Facebook Profile"
               >
                 <Facebook size={24} aria-hidden="true" />
-              </a>
-              <a href="mailto:cameron@tacklind.com" aria-label="Email me">
-                <Mail size={24} aria-hidden="true" />
               </a>
               <a
                 href="https://www.instagram.com/cinderblock63"

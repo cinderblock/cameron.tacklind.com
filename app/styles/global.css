@@ -561,7 +561,7 @@ body {
   font-size: clamp(1.0625rem, 2.5vw, 1.25rem);
   color: var(--color-text-muted);
   max-width: 500px;
-  margin-bottom: clamp(1.25rem, 3.5vh, 2rem);
+  margin-bottom: 0;
   user-select: text;
 }
 
@@ -569,8 +569,46 @@ body {
   font-size: clamp(1.25rem, 4vw, 1.5rem);
   color: var(--color-primary);
   font-weight: 500;
-  margin-bottom: 0;
+  margin-bottom: clamp(0.5rem, 1.5vh, 0.875rem);
   user-select: text;
+}
+
+/* === Email address === */
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.email a {
+  font-size: 1.125rem;
+  font-weight: 600;
+  user-select: text;
+}
+
+.email button {
+  display: inline-flex;
+  padding: 0.75rem;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.email button:hover {
+  color: var(--color-primary);
+}
+
+.email button:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.email-status {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
 /* === Social links === */
