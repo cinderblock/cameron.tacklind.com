@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
 import { EmailLink } from "../components/EmailLink";
+import { GateLights } from "../components/GateLights";
 import { BlowerSim } from "../components/BlowerSim";
 
 export const meta: MetaFunction = () => {
@@ -193,12 +194,8 @@ export default function Home() {
 
       <section id="artist" className="snap section section-photo-right">
         <div className="section-inner">
-          <figure className="section-figure">
-            <img
-              src="/photos/artist.jpg"
-              alt="The Empyrean Gate circular LED canopy art installation glowing cyan and blue at night."
-              loading="lazy"
-            />
+          <figure className="section-figure sim">
+            <GateLights />
           </figure>
           <div className="section-copy">
             <h2>Artist</h2>
@@ -275,15 +272,15 @@ export default function Home() {
             />
           </figure>
           <div className="section-copy">
-            <h2>FIRST</h2>
+            <h2>
+              <em>FIRST</em>
+              <sup>®</sup> Robotics
+            </h2>
             <p className="section-lede">
               Team 8 alum, Bloomhouse mentor, and volunteer since 2015.
             </p>
             <p className="section-body">
-              <a href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
-                For Inspiration and Recognition of Science and Technology
-              </a>{" "}
-              — from a{" "}
+              From a{" "}
               <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer">
                 2006 Regional win
               </a>{" "}
@@ -297,6 +294,13 @@ export default function Home() {
             >
               <Trophy size={16} aria-hidden="true" />
               {" "}2023 Volunteer of the Year <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+            <a className="first-alumni" href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
+              {/* FIRST's own artwork. Their alumni policy: keep it unaltered, with clear space around it. */}
+              <picture>
+                <source srcSet="/photos/first-alumni-dark.png" media="(prefers-color-scheme: dark)" />
+                <img src="/photos/first-alumni-light.png" alt="FIRST Alumni" width={500} height={180} loading="lazy" />
+              </picture>
             </a>
           </div>
         </div>

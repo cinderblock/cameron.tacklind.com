@@ -150,3 +150,65 @@
   background: #8fb8f5;
   cursor: grab;
 }
+
+/* === The Empyrean Gate's lights === */
+
+.gate-view {
+  position: absolute;
+  inset: 0;
+}
+
+.gate-view canvas {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  height: 94%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.gate-controls .sim-choice .sim-button {
+  flex: 1 1 auto;
+  padding: 0 0.35rem;
+}
+
+@media (max-width: 480px) {
+  .gate-controls .sim-choice .sim-button {
+    padding: 0 0.15rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.gate-controls .gate-close {
+  width: auto;
+  margin-left: auto;
+  padding: 0 0.75rem;
+}
+
+.gate-start {
+  display: flex;
+  height: 3rem;
+  margin: auto 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #8fb8f5;
+  border-radius: 8px;
+  background: #2c4a78;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gate-start:hover {
+  background: #355a92;
+}
+
+.gate-start:focus-visible {
+  outline: 2px solid #8fb8f5;
+  outline-offset: 2px;
+}

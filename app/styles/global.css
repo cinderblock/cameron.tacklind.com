@@ -258,6 +258,23 @@ body {
   user-select: text;
 }
 
+.section-copy h2 sup {
+  margin-left: 0.1em;
+  font-size: 0.4em;
+  line-height: 0;
+}
+
+.first-alumni {
+  width: fit-content;
+  margin-top: 0.75rem;
+}
+
+.first-alumni img {
+  display: block;
+  width: 12.5rem;
+  height: auto;
+}
+
 .section-lede {
   font-size: clamp(1.125rem, 2.2vw, 1.375rem);
   color: var(--color-primary);

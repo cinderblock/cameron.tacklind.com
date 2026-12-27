@@ -90,6 +90,57 @@ test.describe("Email address", () => {
   });
 });
 
+test.describe("Gate lights", () => {
+  test("starts from the photo, changes pattern, ripples, and goes back", async ({ page }) => {
+    // Without a graphics card, compiling the light patterns takes many seconds.
+    test.slow();
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/", { waitUntil: "networkidle" });
+    const art = page.locator("#artist");
+    await expect(art.locator("canvas")).toHaveCount(0);
+    await art.getByRole("button", { name: "Play with the lights" }).click();
+    const canvas = art.locator("canvas");
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await expect(art.getByText("Loading the lights…")).toHaveCount(0, { timeout: 20_000 });
+
+    // Only the middle: the page's moving background shows around the edges.
+    const box = (await canvas.boundingBox())!;
+    const clip = { x: box.x + 20, y: box.y + 20, width: box.width - 40, height: box.height - 40 };
+    const picture = () => page.screenshot({ clip });
+
+    // Paused, the lights hold still; tapping the ring starts them again.
+    await art.getByRole("button", { name: "Pause lights" }).click();
+    const still = await picture();
+    expect((await picture()).equals(still)).toBe(true);
+    await canvas.click({ position: { x: box.width / 2, y: box.height * 0.2 } });
+    await expect(art.getByRole("button", { name: "Pause lights" })).toBeVisible();
+    await expect.poll(async () => (await picture()).equals(still)).toBe(false);
+
+    await art.getByRole("radio", { name: "Spiral" }).click();
+    await expect(art.getByRole("img", { name: /running the Spiral pattern/ })).toBeVisible();
+    await art.getByRole("button", { name: "Show photo" }).click();
+    await expect(canvas).toHaveCount(0);
+    await expect(art.getByRole("button", { name: "Play with the lights" })).toBeFocused();
+    await expect(art.getByRole("img", { name: /art installation/ })).toBeVisible();
+    expect(errors.filter((e) => !e.includes("@fontsource-variable"))).toEqual([]);
+  });
+});
+
+test.describe("Gate lights without WebGL2", () => {
+  test("says so, and offers only the photo", async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const art = page.locator("#artist");
+    await art.getByRole("button", { name: "Play with the lights" }).click();
+    await expect(art.getByText("This browser can't run the lights.")).toBeVisible();
+    await expect(art.getByRole("button")).toHaveText(["Show photo"]);
+  });
+});
+
 test.describe("Phone", () => {
   test.use({ viewport: { width: 393, height: 659 } });
 
