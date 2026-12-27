@@ -53,6 +53,43 @@ test.describe("Home Page", () => {
   });
 });
 
+// Far from the build's language and time zone, on both sides of UTC.
+for (const [locale, timezoneId] of [["de-DE", "Pacific/Auckland"], ["en-US", "Pacific/Honolulu"]]) {
+  test.describe(`Visitor in ${timezoneId}`, () => {
+    test.use({ locale, timezoneId });
+
+    test("starts without rebuilding the page", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto("/", { waitUntil: "networkidle" });
+      // The simulation only loads once the page has started.
+      await page.locator("#roboticist").scrollIntoViewIfNeeded();
+      await expect(page.locator("#roboticist canvas")).toBeVisible({ timeout: 20_000 });
+      expect(errors.filter((e) => e.includes("Hydration failed"))).toEqual([]);
+    });
+  });
+}
+
+test.describe("Phone", () => {
+  test.use({ viewport: { width: 393, height: 659 } });
+
+  test("scrolls through a section taller than the screen", async ({ page }) => {
+    await page.goto("/");
+    const top = () => page.locator("#roboticist").evaluate((s) => Math.round(s.getBoundingClientRect().top));
+    // Scrolling before the page has started can be undone, so repeat until it holds.
+    await expect(async () => {
+      await page.locator("#roboticist").evaluate((s) => s.scrollIntoView({ behavior: "instant" }));
+      expect(Math.abs(await top())).toBeLessThanOrEqual(1);
+    }).toPass();
+    await page.mouse.move(200, 600);
+    await page.mouse.wheel(0, 80);
+    await expect.poll(top).toBeLessThan(0);
+    await page.waitForTimeout(1000);
+    expect(await top()).toBeGreaterThanOrEqual(-100);
+  });
+});
+
 test.describe("Blower simulation", () => {
   test("loads only once on screen", async ({ page }) => {
     const requests: string[] = [];

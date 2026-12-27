@@ -13,15 +13,19 @@ function level(count: number, max: number): number {
   return 4;
 }
 
+// Fixed, so the prerendered text matches in every visitor's browser. A mismatch makes React rebuild the page.
+const LOCALE = "en-US";
+const TIME_ZONE = "America/Los_Angeles";
+
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, (m ?? 1) - 1, d);
-  return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 }
 
 function formatMonth(iso: string): string {
   const [y, m] = iso.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return new Date(y, (m ?? 1) - 1, 1).toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
 }
 
 export function ActivityHeatmap() {
@@ -86,7 +90,7 @@ export function ActivityHeatmap() {
 
       <div className="heatmap-stats">
         <div className="heatmap-stat">
-          <strong>{activity.windowPrompts.toLocaleString()}</strong>
+          <strong>{activity.windowPrompts.toLocaleString(LOCALE)}</strong>
           <span>prompts</span>
         </div>
         <div className="heatmap-stat">
@@ -94,7 +98,7 @@ export function ActivityHeatmap() {
           <span>active days</span>
         </div>
         <div className="heatmap-stat">
-          <strong>{activity.maxDaily.toLocaleString()}</strong>
+          <strong>{activity.maxDaily.toLocaleString(LOCALE)}</strong>
           <span>peak day</span>
         </div>
         <div className="heatmap-stat">
@@ -112,7 +116,7 @@ export function ActivityHeatmap() {
         <span className="heatmap-cell lvl-4" aria-hidden="true" />
         <span className="heatmap-legend-label">More</span>
         <span className="heatmap-generated" title={generated.toISOString()}>
-          Updated {generated.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          Updated {generated.toLocaleDateString(LOCALE, { month: "short", day: "numeric", timeZone: TIME_ZONE })}
         </span>
       </div>
 

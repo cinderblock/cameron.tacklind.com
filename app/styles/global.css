@@ -85,6 +85,13 @@ body {
   }
 }
 
+/* Where sections can be taller than the screen, WebKit snaps past the part below the fold. */
+@media (max-width: 800px), (max-height: 719px) {
+  .page {
+    scroll-snap-type: none;
+  }
+}
+
 /* === Full-viewport sections === */
 
 .snap {
