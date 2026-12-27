@@ -199,6 +199,12 @@ body {
   display: block;
 }
 
+.section-figure.sim {
+  aspect-ratio: auto;
+  background: #090b0f;
+  color: #e8ecf2;
+}
+
 .section-figure.portrait {
   aspect-ratio: 3 / 4;
   max-width: 360px;
@@ -646,6 +652,10 @@ body {
   .section-figure {
     max-width: 100%;
     aspect-ratio: 4 / 3;
+  }
+
+  .section-figure.sim {
+    aspect-ratio: auto;
   }
 
   .section-figure.portrait {

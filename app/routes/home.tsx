@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
+import { BlowerSim } from "../components/BlowerSim";
 
 export const meta: MetaFunction = () => {
   const description =
@@ -145,12 +146,8 @@ export default function Home() {
 
       <section id="roboticist" className="snap section section-photo-left">
         <div className="section-inner">
-          <figure className="section-figure">
-            <img
-              src="/placeholders/roboticist.svg"
-              alt="Placeholder for robotics work — swap in a photo of a robot, motor, or control system."
-              loading="lazy"
-            />
+          <figure className="section-figure sim">
+            <BlowerSim />
           </figure>
           <div className="section-copy">
             <h2>Roboticist</h2>
@@ -160,6 +157,10 @@ export default function Home() {
             <p className="section-body">
               Kalman filters, Kane's dynamics, and closed-loop hardware for medical devices,
               wearables, commercial and personal products, home projects, whimsy, and art.
+            </p>
+            <p className="section-body">
+              Much of that work is proprietary or under NDA. This airflow simulation is one example I can
+              share.
             </p>
             <a
               className="cta"

@@ -78,7 +78,7 @@ Turn the current single-hero landing page into a multi-section scrolling site th
 - [x] `bun run build` clean — SSG prerender of `/` produces `build/client/index.html`
 - [x] Visual check at 1400×900 and 420×900 — all sections render, mobile stacks, light mode override (`?light`) works, hero tooltips still functional, chevron smooth-scrolls
 - [ ] User reviews in dev server, decides on CTA targets (open questions)
-- [ ] Swap placeholder SVGs for real photos
+- [x] Swap placeholder SVGs for real photos. The last one, Roboticist, is an interactive airflow simulation (`BlowerSim`, user 2026-12-26: "I want the real sim, with simple controls and cross sections", not a video). It loads only once on screen (`public/blower/`, 5.7 MB, plus 4.8 MB on the first cut) and starts paused with reduced motion. The NDA line under it was also asked for.
 - [ ] Push for Cloudflare preview URL
 
 ## Findings / gotchas

@@ -53,6 +53,43 @@ test.describe("Home Page", () => {
   });
 });
 
+test.describe("Blower simulation", () => {
+  test("loads only once on screen", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (r) => requests.push(new URL(r.url()).pathname));
+    await page.goto("/", { waitUntil: "networkidle" });
+    expect(requests.filter((r) => r.startsWith("/blower/"))).toEqual([]);
+    await page.locator("#roboticist").scrollIntoViewIfNeeded();
+    await expect(page.locator("#roboticist canvas")).toBeVisible({ timeout: 20_000 });
+    expect(requests).not.toContain("/blower/field.bin.gz");
+  });
+
+  test("plays, pauses, and cuts", async ({ page }) => {
+    await page.goto("/");
+    const sim = page.locator("#roboticist");
+    await sim.scrollIntoViewIfNeeded();
+    await sim.getByRole("button", { name: "Pause simulation" }).click({ timeout: 20_000 });
+    await expect(sim.getByRole("button", { name: "Play simulation" })).toBeVisible();
+
+    await sim.getByRole("radio", { name: "Front" }).click();
+    await expect(sim.getByText("Air speed, m/s")).toBeVisible({ timeout: 20_000 });
+    const position = sim.getByRole("slider", { name: "Cut position" });
+    const before = await position.inputValue();
+    await position.press("ArrowRight");
+    expect(Number(await position.inputValue())).toBeGreaterThan(Number(before));
+    await sim.getByRole("radio", { name: "Pressure" }).click();
+    await expect(sim.getByText("Pressure, kPa")).toBeVisible();
+  });
+
+  test("starts paused with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const sim = page.locator("#roboticist");
+    await sim.scrollIntoViewIfNeeded();
+    await expect(sim.getByRole("button", { name: "Play simulation" })).toBeVisible({ timeout: 20_000 });
+  });
+});
+
 test.describe("Accessibility", () => {
   test("social links navigation has proper aria-label", async ({ page }) => {
     await page.goto("/");

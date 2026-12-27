@@ -1,0 +1,152 @@
+.sim-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.sim-view {
+  position: absolute;
+  inset: 0;
+}
+
+.sim-view canvas {
+  display: block;
+  cursor: grab;
+}
+
+.sim-view canvas:active {
+  cursor: grabbing;
+}
+
+.sim-status,
+.sim-legend {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #b6c0ce;
+  pointer-events: none;
+}
+
+.sim-legend-bar {
+  width: 7rem;
+  height: 0.4rem;
+  margin: 0.2rem 0;
+  border-radius: 2px;
+}
+
+.sim-legend-ends {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always two rows tall, so nothing moves when a cut brings up its slider. */
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 7.0625rem;
+  padding: 0.75rem;
+  background: #12161d;
+  border-top: 1px solid #2a323e;
+  font-size: 0.875rem;
+}
+
+.sim-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.sim-hint {
+  color: #a3aebd;
+}
+
+.sim-choice {
+  display: flex;
+  flex: 1;
+}
+
+.sim-choice.compact {
+  flex: none;
+}
+
+.sim-button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 1px solid #3a4452;
+  background: transparent;
+  color: #a3aebd;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sim-row > .sim-button {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+  color: inherit;
+  border-radius: 8px;
+}
+
+.sim-choice .sim-button + .sim-button {
+  margin-left: -1px;
+}
+
+.sim-choice .sim-button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.sim-choice .sim-button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.sim-button[data-hovered] {
+  background: #1c232e;
+}
+
+.sim-button[data-selected] {
+  z-index: 1;
+  border-color: #8fb8f5;
+  background: #2c4a78;
+  color: #fff;
+}
+
+.sim-controls [data-focus-visible] {
+  z-index: 2;
+  outline: 2px solid #8fb8f5;
+  outline-offset: 2px;
+}
+
+.sim-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.sim-track {
+  height: 2.5rem;
+  margin: 0 0.7rem;
+}
+
+.sim-track::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 2px) -0.7rem;
+  border-radius: 2px;
+  background: #3a4452;
+}
+
+.sim-thumb {
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #8fb8f5;
+  cursor: grab;
+}
