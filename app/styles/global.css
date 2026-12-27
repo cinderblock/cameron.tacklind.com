@@ -579,18 +579,25 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
 }
 
 .email a {
   font-size: 1.125rem;
   font-weight: 600;
   user-select: text;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.email a:hover {
+  text-decoration-color: var(--color-primary);
 }
 
 .email button {
   display: inline-flex;
   padding: 0.75rem;
+  margin: -0.5rem 0;
   background: transparent;
   border: none;
   border-radius: 8px;
