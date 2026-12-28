@@ -5,6 +5,7 @@
  * file, which deploys the site. Shows a Windows notification if anything fails.
  *
  * Run it from a clone used for nothing else: it discards local changes there.
+ * Set ACTIVITY_COUNTS_DIR in that clone's .env.
  */
 
 import { appendFileSync } from "node:fs";
@@ -21,8 +22,14 @@ function log(text: string): void {
 }
 
 function run(...cmd: string[]): string {
-  const { exitCode, stdout, stderr } = Bun.spawnSync(cmd, { cwd: ROOT, timeout: 120_000 });
-  if (exitCode !== 0) throw new Error(`${cmd.slice(0, 3).join(" ")} failed: ${stderr.toString().trim() || `exit ${exitCode}`}`);
+  // A long timeout, for when other work has the machine starved.
+  const { exitCode, stdout, stderr } = Bun.spawnSync(cmd, { cwd: ROOT, timeout: 600_000 });
+  if (exitCode !== 0) {
+    const output = stderr.toString().trim() || `exit ${exitCode}`;
+    // Bun prints the source around an uncaught error first.
+    const reason = output.match(/^error: (.*)$/m)?.[1] ?? output;
+    throw new Error(`${cmd.slice(0, 3).join(" ")} failed: ${reason}`);
+  }
   return stdout.toString().trim();
 }
 

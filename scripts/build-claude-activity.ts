@@ -4,80 +4,63 @@
  * Refreshes app/data/claude-activity.json: a GitHub-style 53-week grid of
  * Claude prompts Cameron typed, per local day.
  *
- * Counts come from T3 Code's database. Each day keeps the higher of that and
- * the count already in the file, so days from before T3 Code, and prompts in
- * threads deleted since, stay counted.
+ * Counts come from this machine's T3 Code database, plus the files other
+ * machines leave in ACTIVITY_COUNTS_DIR (scripts/export-claude-counts.ts). Each
+ * day keeps the higher of that sum and the count already in the file, so days
+ * from before T3 Code, and prompts in threads deleted since, stay counted.
  *
  * Runs locally, daily through scripts/publish-claude-activity.ts. Site builds
  * use the committed JSON.
  */
 
-import { Database } from "bun:sqlite";
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { homedir } from "node:os";
+import { type DayCounts, type MachineCounts, readT3, toLocalDateKey } from "./t3-prompts";
 
-const T3_DB = process.env.T3_STATE_DB ?? join(homedir(), ".t3", "userdata", "statev2.sqlite");
 const OUTPUT = join(import.meta.dir, "..", "app", "data", "claude-activity.json");
 const WEEKS = 53;
 
 type Cell = { date: string; count: number; future?: boolean };
-type DayCounts = Map<string, number>;
-
-function toLocalDateKey(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function bump(map: DayCounts, d: Date): void {
-  if (Number.isNaN(d.getTime())) return;
-  const key = toLocalDateKey(d);
-  map.set(key, (map.get(key) ?? 0) + 1);
-}
-
-// Prompts typed by the user (not agent-created) in Claude-provider threads.
-function readT3(): DayCounts {
-  const counts: DayCounts = new Map();
-  if (!existsSync(T3_DB)) throw new Error(`No T3 Code database at ${T3_DB}`);
-  const db = new Database(T3_DB, { readonly: true });
-  try {
-    const rows = db
-      .query(
-        `SELECT m.created_at AS ts
-         FROM orchestration_v2_projection_messages m
-         JOIN orchestration_v2_projection_threads t ON t.thread_id = m.thread_id
-         LEFT JOIN orchestration_v2_projection_runs r ON r.run_id = m.run_id
-         WHERE m.role = 'user'
-           AND json_extract(m.payload_json, '$.createdBy') = 'user'
-           AND coalesce(r.provider, t.default_provider, '') LIKE 'claude%'`,
-      )
-      .all() as { ts: string }[];
-    for (const { ts } of rows) bump(counts, new Date(ts));
-  } finally {
-    db.close();
-  }
-  return counts;
-}
-
 type Activity = { today: string; firstDate: string; cells: Cell[] };
 
+// Null when the folder can't be reached, such as away from home. The next run
+// that reaches it catches up, since each file holds that machine's whole history.
+function listOtherMachines(dir: string): string[] | null {
+  try {
+    return readdirSync(dir).filter((name) => name.endsWith(".json"));
+  } catch (error) {
+    console.log(`Only this machine's prompts counted: ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
+}
+
 async function main(): Promise<void> {
+  const dir = process.env.ACTIVITY_COUNTS_DIR;
+  if (!dir) throw new Error("Set ACTIVITY_COUNTS_DIR to the folder with other machines' counts");
+
   const previous = (await Bun.file(OUTPUT).json()) as Activity;
-  const t3 = readT3();
-  const t3Start = [...t3.keys()].sort()[0];
-  if (!t3Start) throw new Error("T3 Code's database has no Claude prompts");
+  const typed = readT3();
+  const t3Start = [...typed.keys()].sort()[0];
 
-  // A big drop means the database changed shape, not that threads were deleted.
-  const known = previous.cells.filter((c) => c.date >= t3Start && c.date < previous.today);
-  const before = known.reduce((a, c) => a + c.count, 0);
-  const now = known.reduce((a, c) => a + (t3.get(c.date) ?? 0), 0);
-  if (now < before * 0.9) throw new Error(`T3 Code now has ${now} prompts for days that had ${before}`);
+  const files = listOtherMachines(dir);
+  for (const name of files ?? []) {
+    const { generatedAt, days } = (await Bun.file(join(dir, name)).json()) as MachineCounts;
+    for (const [date, count] of Object.entries(days)) typed.set(date, (typed.get(date) ?? 0) + count);
+    console.log(`Added another machine's counts from ${generatedAt}`);
+  }
 
-  const perDay: DayCounts = new Map(t3);
+  // A big drop means a database changed shape, not that threads were deleted.
+  // Without the other machines' counts, a drop is expected.
+  if (files?.length) {
+    const known = previous.cells.filter((c) => c.date >= t3Start && c.date < previous.today);
+    const before = known.reduce((a, c) => a + c.count, 0);
+    const now = known.reduce((a, c) => a + (typed.get(c.date) ?? 0), 0);
+    if (now < before * 0.9) throw new Error(`T3 Code now has ${now} prompts for days that had ${before}`);
+  }
+
+  const perDay: DayCounts = new Map(typed);
   for (const { date, count } of previous.cells) {
-    if (count > 0) perDay.set(date, Math.max(count, t3.get(date) ?? 0));
+    if (count > 0) perDay.set(date, Math.max(count, typed.get(date) ?? 0));
   }
   const firstDate = [previous.firstDate, ...perDay.keys()].sort()[0];
 
