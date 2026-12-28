@@ -256,7 +256,7 @@ test.describe("Motor simulation", () => {
     await sim.getByRole("button", { name: "Motor", exact: true }).click();
     const speed = async () => Number(await sim.locator(".motor-numbers b").first().textContent());
     await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(48);
-    const box = (await sim.locator(".motor-view").boundingBox())!;
+    const box = (await sim.locator(".motor-grip").boundingBox())!;
     await page.mouse.move(box.x + box.height * 0.85, box.y + box.height / 2);
     await page.mouse.down();
     await expect.poll(speed, { timeout: 15_000 }).toBe(0);
@@ -274,7 +274,48 @@ test.describe("Motor simulation", () => {
     await expect(sim.locator(".motor-numbers b").first()).toHaveText("50");
     await sim.getByRole("button", { name: "Airflow" }).click();
     await expect(sim.locator(".sim-view canvas")).toBeVisible();
-    await expect(sim.locator(".motor-view canvas")).toBeHidden();
+    await expect(sim.locator(".sim-canvas canvas")).toBeHidden();
+  });
+});
+
+test.describe("Balancing simulation", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator("#roboticist").scrollIntoViewIfNeeded();
+    await page.locator("#roboticist").getByRole("button", { name: "Balance", exact: true }).click();
+  });
+
+  for (const poles of ["1 pole", "2 poles", "3 poles"]) {
+    test(`keeps ${poles} up through a push and a move`, async ({ page }) => {
+      const sim = page.locator("#roboticist");
+      await sim.getByRole("radio", { name: poles }).click();
+      const fell: string[] = [];
+      await page.exposeFunction("fell", (text: string) => fell.push(text));
+      await sim.locator(".sim-canvas + .sim-status").evaluate((status) => {
+        const { fell } = window as unknown as { fell(text: string): void };
+        new MutationObserver(() => fell(status.textContent!)).observe(status, { childList: true, characterData: true, subtree: true });
+      });
+      await sim.getByRole("button", { name: "Push" }).click();
+      await page.waitForTimeout(1500);
+      await sim.getByRole("slider", { name: /Cart position/ }).press("End");
+      await page.waitForTimeout(2500);
+      expect(fell).toEqual([]);
+    });
+  }
+
+  test("falls when yanked over, and gets back up", async ({ page }) => {
+    const sim = page.locator("#roboticist");
+    await sim.getByRole("radio", { name: "3 poles" }).click();
+    // A gentle pull on the top weight it can take; a long one it can't.
+    const box = (await sim.locator(".sim-canvas:visible").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.133);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.3);
+    await expect(sim.getByText("Down it goes.")).toBeVisible({ timeout: 10_000 });
+    await page.mouse.up();
+    await expect(sim.getByText("Setting it upright…")).toBeVisible({ timeout: 15_000 });
+    await expect(sim.getByText("Setting it upright…")).toHaveCount(0, { timeout: 15_000 });
+    await expect(sim.getByText("Down it goes.")).toHaveCount(0);
   });
 });
 

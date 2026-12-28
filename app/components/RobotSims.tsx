@@ -1,71 +1,83 @@
-import { useState, type ComponentType } from "react";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { BlowerSim } from "./BlowerSim";
-import type { Mode } from "./motor/motor";
 
-type Player = ComponentType<{ onMode: (mode: Mode) => void }>;
+type Player = ComponentType<{ onHint: (hint: string) => void }>;
 
-const ABOUT: Record<Mode, string> = {
-  open: "No feedback, so a load stalls it.",
-  six: "Switches in six steps. Watch the pull jump.",
-  foc: "Coils pull 90° ahead. Try to stop it by hand.",
+const PLAYERS = {
+  motor: { name: "Motor", load: () => import("./motor/MotorPlayer") },
+  balance: { name: "Balance", load: () => import("./pendulum/PendulumPlayer") },
 };
+type Id = keyof typeof PLAYERS;
+const IDS = Object.keys(PLAYERS) as Id[];
 
-/** Two simulations in one frame: air through a blower, and a brushless motor. */
-export function RobotSims() {
-  const [view, setView] = useState<"airflow" | "motor">("airflow");
-  const [mode, setMode] = useState<Mode>("foc");
-  const [Motor, setMotor] = useState<Player | null>(null);
+/** A simulation that loads the first time it is chosen, then stays, to be found as it was left. */
+function Loaded({ id, onHint }: { id: Id; onHint: (id: Id, hint: string) => void }) {
+  const [Player, setPlayer] = useState<Player | null>(null);
   const [failed, setFailed] = useState(false);
-
-  const showMotor = () => {
-    setView("motor");
-    if (Motor) return;
-    setFailed(false);
-    import("./motor/MotorPlayer").then(
-      (player) => setMotor(() => player.default),
+  const hint = useCallback((text: string) => onHint(id, text), [id, onHint]);
+  useEffect(() => {
+    PLAYERS[id].load().then(
+      (player) => setPlayer(() => player.default),
       (error: unknown) => {
         console.error(error);
         setFailed(true);
       },
     );
-  };
+  }, [id]);
+
+  if (Player) return <Player onHint={hint} />;
+  return (
+    <>
+      <div className="sim-stage">
+        <p className="sim-status" role="status">
+          {failed ? "The simulation didn't load." : "Loading the simulation…"}
+        </p>
+      </div>
+      <div className="sim-controls" />
+    </>
+  );
+}
+
+/** Three simulations in one frame: air through a blower, a brushless motor, and a balancing cart. */
+export function RobotSims() {
+  const [view, setView] = useState<"airflow" | Id>("airflow");
+  const [opened, setOpened] = useState<Id[]>([]);
+  const [hints, setHints] = useState<Partial<Record<Id, string>>>({});
+  const onHint = useCallback((id: Id, hint: string) => setHints((h) => ({ ...h, [id]: hint })), []);
+
+  const choice = (id: typeof view, name: string) => (
+    <button
+      key={id}
+      type="button"
+      className="sim-button"
+      aria-pressed={view === id}
+      onClick={() => {
+        setView(id);
+        if (id !== "airflow" && !opened.includes(id)) setOpened([...opened, id]);
+      }}
+    >
+      {name}
+    </button>
+  );
 
   return (
     <>
       <div className="sim-picker">
         <div className="sim-choice compact" role="group" aria-label="Simulation">
-          <button
-            type="button"
-            className="sim-button"
-            aria-pressed={view === "airflow"}
-            onClick={() => setView("airflow")}
-          >
-            Airflow
-          </button>
-          <button type="button" className="sim-button" aria-pressed={view === "motor"} onClick={showMotor}>
-            Motor
-          </button>
+          {choice("airflow", "Airflow")}
+          {IDS.map((id) => choice(id, PLAYERS[id].name))}
         </div>
-        <p className="sim-hint">{view === "airflow" ? "Air through a spinning blower." : ABOUT[mode]}</p>
+        <p className="sim-hint">{view === "airflow" ? "Air through a spinning blower." : (hints[view] ?? "\u00a0")}</p>
       </div>
-      {/* Both stay while hidden, so coming back finds them as they were. Neither draws off screen. */}
+      {/* None of them draws while hidden. */}
       <div hidden={view !== "airflow"}>
         <BlowerSim />
       </div>
-      <div hidden={view !== "motor"}>
-        {Motor ? (
-          <Motor onMode={setMode} />
-        ) : (
-          <>
-            <div className="sim-stage">
-              <p className="sim-status" role="status">
-                {failed ? "The motor didn't load." : "Loading the motor…"}
-              </p>
-            </div>
-            <div className="sim-controls" />
-          </>
-        )}
-      </div>
+      {opened.map((id) => (
+        <div key={id} hidden={view !== id}>
+          <Loaded id={id} onHint={onHint} />
+        </div>
+      ))}
     </>
   );
 }

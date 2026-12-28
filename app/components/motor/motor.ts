@@ -17,8 +17,10 @@ const LOAD = 0.17;
 const BUS = 12;
 export const MAX_CURRENT = 3;
 const OPEN_LOOP_CURRENT = 2;
-/** Fast enough to settle a current in well under a millisecond. */
-const CURRENT_GAIN = 5;
+/** Current loop gains for a 200 Hz bandwidth, tuned as usual from the coils' inductance and resistance. */
+const BANDWIDTH = 2 * Math.PI * 200;
+const CURRENT_P = INDUCTANCE * BANDWIDTH;
+const CURRENT_I = RESISTANCE * BANDWIDTH;
 const SPEED_P = 1.2;
 const SPEED_I = 10;
 /** How quickly the wanted speed may change, so a new target spins up instead of jumping. */
@@ -30,6 +32,12 @@ const HAND = { spring: 8, damping: 0.08, limit: 0.5 };
 export const STEP = 5e-5;
 const TAU = 2 * Math.PI;
 const PHASE_AXES = [0, TAU / 3, (2 * TAU) / 3];
+/** Turns a vector by `angle`: the inverse Park transform. Turning by `-angle` is the Park transform. */
+const turn = ([x, y]: number[], angle: number) => {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return [x * c - y * s, x * s + y * c];
+};
 const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x));
 
 /** Each tooth's place in the electrical turn, set so phase A's coils straddle zero. */
@@ -61,6 +69,8 @@ export class Motor {
   private i = [0, 0];
   private ramped = 0;
   private integral = 0;
+  /** What the two current loops have added up, in volts. */
+  private settled = [0, 0];
   private openAngle = 0;
   private spare = 0;
 
@@ -85,6 +95,7 @@ export class Motor {
     if (mode === this.mode) return;
     this.mode = mode;
     this.integral = 0;
+    this.settled = [0, 0];
     this.ramped = this.speed;
     // Open loop takes over with its field on the magnets.
     this.openAngle = this.magnetAngle;
@@ -104,30 +115,41 @@ export class Motor {
     const magnets = this.magnetAngle;
     this.ramped += clamp(this.target - this.ramped, RAMP * dt);
 
-    // The current each kind of drive asks for.
-    let strength = OPEN_LOOP_CURRENT;
-    let direction = this.openAngle;
+    // Each drive picks a frame to control the current in, and the current it wants there.
+    let frame = this.openAngle;
+    let wanted = [OPEN_LOOP_CURRENT, 0];
     if (this.mode === "open") {
       this.openAngle += this.ramped * POLE_PAIRS * dt;
     } else {
       const error = this.ramped - this.speed;
       const asked = SPEED_P * error + this.integral;
-      strength = clamp(asked, MAX_CURRENT);
+      const strength = clamp(asked, MAX_CURRENT);
       // Don't add up error the motor has no current left to correct.
       if (asked === strength || Math.sign(asked) !== Math.sign(error)) this.integral += SPEED_I * error * dt;
-      direction = magnets + TAU / 4;
-      // Three on-off sensors only tell which sixth of the turn the magnets are in.
-      const sixth = TAU / 6;
-      if (this.mode === "six") direction = (Math.floor(direction / sixth) + 0.5) * sixth;
+      if (this.mode === "foc") {
+        // The rotor's own frame: nothing along the magnets (d), all of it across them (q), where it makes torque.
+        frame = magnets;
+        wanted = [0, strength];
+      } else {
+        // Three on-off sensors only tell which sixth of the turn the magnets are in, so the frame moves in jumps.
+        const sixth = TAU / 6;
+        frame = (Math.floor((magnets + TAU / 4) / sixth) + 0.5) * sixth;
+        wanted = [strength, 0];
+      }
     }
 
-    // The drive sets voltage; resistance, inductance, and the spinning magnets decide the current.
+    // Two PI loops in that frame set the voltage, up to what the supply can give.
+    const measured = turn(this.i, -frame);
+    const errors = wanted.map((w, n) => w - measured[n]);
+    const asked = errors.map((e, n) => CURRENT_P * e + this.settled[n]);
+    const scale = Math.min(1, BUS / Math.sqrt(3) / Math.hypot(asked[0], asked[1]));
+    if (scale === 1) this.settled = this.settled.map((s, n) => s + CURRENT_I * errors[n] * dt);
+    const volts = turn([asked[0] * scale, asked[1] * scale], frame);
+
+    // The motor: resistance, inductance, and the spinning magnets decide what current flows.
     const spin = FLUX * POLE_PAIRS * this.speed;
     const back = [-spin * Math.sin(magnets), spin * Math.cos(magnets)];
-    const goal = [strength * Math.cos(direction), strength * Math.sin(direction)];
-    const volts = goal.map((g, n) => RESISTANCE * g + back[n] + CURRENT_GAIN * (g - this.i[n]));
-    const scale = Math.min(1, BUS / Math.sqrt(3) / Math.hypot(volts[0], volts[1]));
-    this.i = this.i.map((i, n) => i + ((volts[n] * scale - RESISTANCE * i - back[n]) / INDUCTANCE) * dt);
+    this.i = this.i.map((i, n) => i + ((volts[n] - RESISTANCE * i - back[n]) / INDUCTANCE) * dt);
 
     this.torque = 1.5 * POLE_PAIRS * FLUX * (this.i[1] * Math.cos(magnets) - this.i[0] * Math.sin(magnets));
     let outside = -DRAG * this.speed;

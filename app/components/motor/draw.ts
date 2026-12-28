@@ -145,7 +145,6 @@ export function draw(
   w: number,
   h: number,
 ) {
-  c.clearRect(0, 0, w, h);
   // Angles grow counterclockwise, as in math, so up is positive here.
   const { x, y, r } = motorPlace(h);
   c.save();
