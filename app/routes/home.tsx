@@ -234,7 +234,7 @@ export default function Home() {
           <div className="section-copy">
             <h2>Maker</h2>
             <p className="section-lede">
-              From CAD and bare PCBs to metal, fabric, and wood.
+              From wood, metal, and fabric to bare&nbsp;PCBs, software, and AI.
             </p>
             <dl className="section-specs" aria-label="Full stack">
               <div className="section-spec">
