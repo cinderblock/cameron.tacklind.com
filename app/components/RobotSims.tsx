@@ -5,9 +5,9 @@ import type { Mode } from "./motor/motor";
 type Player = ComponentType<{ onMode: (mode: Mode) => void }>;
 
 const ABOUT: Record<Mode, string> = {
-  open: "Runs blind. Add load and it stalls.",
-  six: "Switches in six steps, so the torque ripples.",
-  foc: "Field-oriented control. Try to stop it by hand.",
+  open: "No feedback, so a load stalls it.",
+  six: "Switches in six steps. Watch the pull jump.",
+  foc: "Coils pull 90° ahead. Try to stop it by hand.",
 };
 
 /** Two simulations in one frame: air through a blower, and a brushless motor. */
@@ -48,12 +48,12 @@ export function RobotSims() {
         </div>
         <p className="sim-hint">{view === "airflow" ? "Air through a spinning blower." : ABOUT[mode]}</p>
       </div>
-      {/* Kept while hidden, so coming back doesn't load it again. It stops drawing off screen. */}
+      {/* Both stay while hidden, so coming back finds them as they were. Neither draws off screen. */}
       <div hidden={view !== "airflow"}>
         <BlowerSim />
       </div>
-      {view === "motor" &&
-        (Motor ? (
+      <div hidden={view !== "motor"}>
+        {Motor ? (
           <Motor onMode={setMode} />
         ) : (
           <>
@@ -64,7 +64,8 @@ export function RobotSims() {
             </div>
             <div className="sim-controls" />
           </>
-        ))}
+        )}
+      </div>
     </>
   );
 }

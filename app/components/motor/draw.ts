@@ -9,7 +9,7 @@ export const MAGNETS_COLOR = "#e8ecf2";
 export const FIELD_COLOR = "#ffe066";
 
 /** How many points of current history the graph shows, newest last. */
-export const SAMPLES = 300;
+export const SAMPLES = 175;
 
 const rgb = (c: number[]) => `rgb(${c.map(Math.round).join()})`;
 const blend = (from: number[], to: number[], amount: number) => from.map((f, n) => f + (to[n] - f) * amount);
@@ -18,7 +18,7 @@ const blend = (from: number[], to: number[], amount: number) => from.map((f, n) 
 export const motorPlace = (h: number) => ({ x: h * 0.49, y: h * 0.5, r: h * 0.46 });
 
 /** The motor seen end on: coils stay still in the middle, and the ring of magnets turns around them. */
-function drawMotor(c: CanvasRenderingContext2D, motor: Motor) {
+function drawMotor(c: CanvasRenderingContext2D, motor: Motor, grip: number | null) {
   const phases = motor.phases;
 
   c.fillStyle = rgb(STEEL);
@@ -69,6 +69,15 @@ function drawMotor(c: CanvasRenderingContext2D, motor: Motor) {
     }
     c.restore();
   });
+
+  if (grip === null) return;
+  c.strokeStyle = "#fff";
+  c.fillStyle = "rgba(255, 255, 255, 0.35)";
+  c.lineWidth = 0.025;
+  c.beginPath();
+  c.arc(0.88 * Math.cos(grip), 0.88 * Math.sin(grip), 0.1, 0, TAU);
+  c.fill();
+  c.stroke();
 }
 
 function arrow(c: CanvasRenderingContext2D, angle: number, length: number, color: string) {
@@ -94,6 +103,11 @@ function drawDial(c: CanvasRenderingContext2D, motor: Motor) {
   c.lineWidth = 0.04;
   c.beginPath();
   c.arc(0, 0, 0.98, 0, TAU);
+  // Marks at each quarter turn: the strongest pull is a quarter turn from the magnets.
+  for (let k = 0; k < 4; k++) {
+    c.moveTo(0.78 * Math.cos((k * TAU) / 4), 0.78 * Math.sin((k * TAU) / 4));
+    c.lineTo(0.98 * Math.cos((k * TAU) / 4), 0.98 * Math.sin((k * TAU) / 4));
+  }
   c.stroke();
   arrow(c, TAU / 4, 0.9, MAGNETS_COLOR);
   const strength = Math.min(1, motor.current / MAX_CURRENT);
@@ -122,19 +136,26 @@ function drawTraces(c: CanvasRenderingContext2D, history: number[][], w: number,
   });
 }
 
-/** Draws everything on a canvas `w` by `h` CSS pixels. */
-export function draw(c: CanvasRenderingContext2D, motor: Motor, history: number[][], w: number, h: number) {
+/** Draws everything on a canvas `w` by `h` CSS pixels. `grip` is the angle of a finger holding the rotor. */
+export function draw(
+  c: CanvasRenderingContext2D,
+  motor: Motor,
+  history: number[][],
+  grip: number | null,
+  w: number,
+  h: number,
+) {
   c.clearRect(0, 0, w, h);
   // Angles grow counterclockwise, as in math, so up is positive here.
   const { x, y, r } = motorPlace(h);
   c.save();
   c.translate(x, y);
   c.scale(r, -r);
-  drawMotor(c, motor);
+  drawMotor(c, motor, grip);
   c.restore();
 
   const left = h * 0.99;
-  const side = w - left - 12;
+  const side = w - left - 8;
   c.save();
   c.translate(left + side / 2, h * 0.2);
   const dial = Math.min(side / 2, h * 0.16);
@@ -143,7 +164,7 @@ export function draw(c: CanvasRenderingContext2D, motor: Motor, history: number[
   c.restore();
 
   c.save();
-  c.translate(left, h * 0.72);
-  drawTraces(c, history, side, h * 0.23);
+  c.translate(left, h * 0.75);
+  drawTraces(c, history, side, h * 0.21);
   c.restore();
 }

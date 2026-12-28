@@ -178,28 +178,34 @@
   height: 100%;
 }
 
-/* Up and down still scrolls the page on a touch screen. */
-.motor-view canvas {
-  touch-action: pan-y;
+/* Lies over the motor, matching motorPlace(). Only here does a touch hold the rotor and not scroll the page. */
+.motor-grip {
+  position: absolute;
+  top: 4%;
+  left: 2.25%;
+  height: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
   cursor: grab;
 }
 
-.motor-view canvas:active {
+.motor-grip:active {
   cursor: grabbing;
 }
 
 .motor-numbers {
   position: absolute;
   top: 38%;
-  right: 12px;
+  right: 8px;
   /* The motor takes a square as tall as the stage; this is what's left beside it. */
   left: calc(75% * 0.99);
   display: grid;
-  height: 32%;
+  height: 36%;
   align-content: center;
   justify-items: center;
   font-size: clamp(0.6875rem, 3.2cqw, 0.875rem);
-  line-height: 1.35;
+  line-height: 1.25;
   color: #b6c0ce;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -207,7 +213,28 @@
 
 .sim-row > .motor-load {
   width: auto;
-  padding: 0 0.7rem;
+  padding: 0 0.9rem;
+}
+
+.sim-row > .motor-load:not([data-selected]) {
+  color: #a3aebd;
+}
+
+/* The middle of the slider is a stop; left of it, the motor runs backward. */
+.motor-speed .sim-track::after {
+  content: "0";
+  position: absolute;
+  top: calc(50% - 0.45rem);
+  left: 50%;
+  width: 2px;
+  height: 0.9rem;
+  padding-top: 0.95rem;
+  background: linear-gradient(#a3aebd, #a3aebd) no-repeat 0 0 / 2px 0.9rem;
+  text-indent: -0.2rem;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: #a3aebd;
+  pointer-events: none;
 }
 
 /* === The Empyrean Gate's lights === */

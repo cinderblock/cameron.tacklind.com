@@ -23,7 +23,7 @@ const MODES: [Mode, string][] = [
 ];
 
 /** Runs the motor on a canvas until disposed. */
-function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement, onGrab: () => void) {
+function run(canvas: HTMLCanvasElement, grip: HTMLElement, speed: HTMLElement, current: HTMLElement, onGrab: () => void) {
   const motor = new Motor();
   const context = canvas.getContext("2d")!;
   const history: number[][] = [];
@@ -35,7 +35,17 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
   let sinceSample = 0;
   let nextText = 0;
 
-  const paint = () => draw(context, motor, history, canvas.clientWidth, canvas.clientHeight);
+  /** The pointer holding the rotor, and where it is around the shaft. */
+  let finger: { id: number; angle: number } | null = null;
+
+  const paint = () => draw(context, motor, history, finger && finger.angle, canvas.clientWidth, canvas.clientHeight);
+  const advance = (seconds: number) =>
+    motor.advance(seconds, () => {
+      if (++sinceSample < SAMPLE_STEPS) return;
+      sinceSample = 0;
+      history.push(motor.phases);
+      if (history.length > SAMPLES) history.shift();
+    });
   const write = () => {
     // No "-0" while it trembles around a stop.
     speed.textContent = String(Math.round(motor.speed * RPM) || 0);
@@ -45,12 +55,7 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
     // After a stall, carry on instead of catching up.
     const seconds = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
-    motor.advance(seconds, () => {
-      if (++sinceSample < SAMPLE_STEPS) return;
-      sinceSample = 0;
-      history.push(motor.phases);
-      if (history.length > SAMPLES) history.shift();
-    });
+    advance(seconds);
     paint();
     if (now >= nextText) {
       nextText = now + 200;
@@ -72,6 +77,7 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
   };
 
   const sizes = new ResizeObserver(() => {
+    if (!canvas.clientWidth) return;
     const scale = Math.min(window.devicePixelRatio, 2);
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
@@ -94,24 +100,33 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
     const dy = y - (e.clientY - box.top);
     return { angle: Math.atan2(dy, dx), out: Math.hypot(dx, dy) / r };
   };
-  let finger = 0;
-  canvas.addEventListener("pointerdown", (e) => {
+  /** Around the middle of the shaft, tiny moves are big turns. */
+  const tooClose = 0.15;
+  const grab = (e: PointerEvent) => {
     const { angle, out } = pointerAngle(e);
-    if (out > 1.05 || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    finger = angle;
+    if (finger || out < tooClose || e.button !== 0) return;
+    grip.setPointerCapture(e.pointerId);
+    finger = { id: e.pointerId, angle };
     motor.hand = motor.angle;
     onGrab();
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (motor.hand === null) return;
-    const { angle } = pointerAngle(e);
-    const moved = angle - finger;
-    motor.hand += moved - 2 * Math.PI * Math.round(moved / (2 * Math.PI));
-    finger = angle;
-  });
-  // Covers letting go, and the browser taking the touch over to scroll.
-  canvas.addEventListener("lostpointercapture", () => (motor.hand = null));
+  };
+  const drag = (e: PointerEvent) => {
+    if (finger?.id !== e.pointerId) return;
+    const { angle, out } = pointerAngle(e);
+    if (out < tooClose) return;
+    const moved = angle - finger.angle;
+    motor.hand! += moved - 2 * Math.PI * Math.round(moved / (2 * Math.PI));
+    finger.angle = angle;
+  };
+  // Covers letting go, and the browser taking the touch away.
+  const release = (e: PointerEvent) => {
+    if (finger?.id !== e.pointerId) return;
+    finger = null;
+    motor.hand = null;
+  };
+  grip.addEventListener("pointerdown", grab);
+  grip.addEventListener("pointermove", drag);
+  grip.addEventListener("lostpointercapture", release);
 
   return {
     motor,
@@ -119,7 +134,16 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
       playing = value;
       update();
     },
+    /** Skips the start, so a paused motor shows itself running and not a blank. */
+    settle() {
+      advance(1.5);
+      paint();
+      write();
+    },
     dispose() {
+      grip.removeEventListener("pointerdown", grab);
+      grip.removeEventListener("pointermove", drag);
+      grip.removeEventListener("lostpointercapture", release);
       cancelAnimationFrame(request);
       sizes.disconnect();
       onScreen.disconnect();
@@ -131,18 +155,19 @@ function run(canvas: HTMLCanvasElement, speed: HTMLElement, current: HTMLElement
 /** A brushless motor to drive three ways, load, and grab. */
 export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }) {
   const stage = useRef<HTMLDivElement>(null);
+  const grip = useRef<HTMLDivElement>(null);
   const speedText = useRef<HTMLElement>(null);
   const currentText = useRef<HTMLElement>(null);
   const sim = useRef<ReturnType<typeof run> | null>(null);
   const [mode, setMode] = useState<Mode>("foc");
-  const [target, setTarget] = useState(45);
+  const [target, setTarget] = useState(50);
   const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     const canvas = document.createElement("canvas");
     stage.current!.append(canvas);
-    const created = run(canvas, speedText.current!, currentText.current!, () => setPlaying(true));
+    const created = run(canvas, grip.current!, speedText.current!, currentText.current!, () => setPlaying(true));
     sim.current = created;
     return () => {
       created.dispose();
@@ -158,6 +183,10 @@ export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }
     onMode(mode);
   }, [mode, target, loaded, onMode]);
   useEffect(() => sim.current!.play(playing), [playing]);
+  useEffect(() => {
+    if (!playing) sim.current!.settle();
+    // Only for a motor that starts out paused.
+  }, []);
 
   return (
     <>
@@ -168,12 +197,14 @@ export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }
           role="img"
           aria-label="Cutaway of a brushless motor: a ring of magnets turning around twelve coils, with a graph of the current in its three phases."
         />
+        <div ref={grip} className="motor-grip" />
         <div className="motor-numbers">
-          <span style={{ color: MAGNETS_COLOR }}>↑ Magnets</span>
-          <span style={{ color: FIELD_COLOR }}>↑ Coils</span>
+          <span style={{ color: MAGNETS_COLOR }}>Magnets</span>
+          <span style={{ color: FIELD_COLOR }}>Coils’ pull</span>
           <span>
             <b ref={speedText}>0</b> rpm
           </span>
+          <span>Current</span>
           <span>
             <b ref={currentText}>0.0</b> A
           </span>
@@ -201,7 +232,12 @@ export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }
             onSelectionChange={(keys) => setMode([...keys][0] as Mode)}
           >
             {MODES.map(([id, name]) => (
-              <ToggleButton key={id} id={id} className="sim-button">
+              <ToggleButton
+                key={id}
+                id={id}
+                className="sim-button"
+                aria-label={id === "foc" ? "FOC, field-oriented control" : undefined}
+              >
                 {name}
               </ToggleButton>
             ))}
@@ -212,12 +248,12 @@ export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }
             Speed
           </span>
           <Slider
-            className="sim-slider"
+            className="sim-slider motor-speed"
             aria-label="Target speed, rpm"
             value={target}
             minValue={-TOP_SPEED}
             maxValue={TOP_SPEED}
-            step={5}
+            step={10}
             onChange={(value) => setTarget(value as number)}
           >
             <SliderTrack className="sim-track">
@@ -225,7 +261,7 @@ export default function MotorPlayer({ onMode }: { onMode: (mode: Mode) => void }
             </SliderTrack>
           </Slider>
           <ToggleButton className="sim-button motor-load" isSelected={loaded} onChange={setLoaded}>
-            Add load
+            Load
           </ToggleButton>
         </div>
       </div>
