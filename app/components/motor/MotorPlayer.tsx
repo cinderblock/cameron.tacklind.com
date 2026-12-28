@@ -12,7 +12,7 @@ const SAMPLE_STEPS = Math.round(0.002 / STEP);
 
 const ABOUT: Record<Mode, string> = {
   open: "No feedback, so a load stalls it.",
-  six: "Switches in six steps. Watch the pull jump.",
+  six: "Switches in six steps. Slow it to see them.",
   foc: "Coils pull 90° ahead. Try to stop it by hand.",
 };
 

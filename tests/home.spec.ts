@@ -303,7 +303,26 @@ test.describe("Balancing simulation", () => {
     });
   }
 
+  test("steers when its cart is dragged, and falls to repeated pushes", async ({ page }) => {
+    const sim = page.locator("#roboticist");
+    const box = (await sim.locator(".sim-canvas:visible").boundingBox())!;
+    const position = sim.getByRole("slider", { name: /Cart position/ });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.51);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + box.height * 0.2, box.y + box.height * 0.51, { steps: 5 });
+    await page.mouse.up();
+    // The stage shows 1.75 m from top to bottom.
+    await expect.poll(async () => Math.abs(Number(await position.inputValue()) - 35)).toBeLessThanOrEqual(5);
+    await sim.getByRole("radio", { name: "2 poles" }).click();
+    await expect(async () => {
+      await sim.getByRole("button", { name: "Push" }).click();
+      await expect(sim.getByText("Down it goes.")).toBeVisible({ timeout: 100 });
+    }).toPass({ intervals: [50], timeout: 15_000 });
+  });
+
   test("falls when yanked over, and gets back up", async ({ page }) => {
+    // Without a graphics card, the simulation runs in slow motion.
+    test.slow();
     const sim = page.locator("#roboticist");
     await sim.getByRole("radio", { name: "3 poles" }).click();
     // A gentle pull on the top weight it can take; a long one it can't.

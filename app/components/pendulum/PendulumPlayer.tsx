@@ -10,10 +10,12 @@ const TAU = 2 * Math.PI;
 /** How much of the world the stage shows from top to bottom, in metres: room for the poles to stand or to hang. */
 const VIEW = 1.75;
 const POLE_COLORS = ["#35c2a8", "#b98cf5", "#f0913a"];
+/** How far from the middle the cart can be sent, in centimetres. */
+const FURTHEST = 60;
 /** How close to the cart or a weight a finger has to be, in CSS pixels. */
 const REACH = 30;
-/** A knock each can recover from, by the speed the top gains, m/s. */
-const PUSH: Record<Poles, number> = { "1": 1.2, "2": 0.35, "3": 0.2 };
+/** A knock each can recover from, but not from a quick run of them, by the speed the top gains, m/s. */
+const PUSH: Record<Poles, number> = { "1": 2, "2": 0.5, "3": 0.33 };
 
 /** Turns metres into places on a stage `w` by `h`. */
 const place = (w: number, h: number) => ({ scale: h / VIEW, x: w / 2, y: h * 0.51 });
@@ -109,7 +111,7 @@ function draw(c: CanvasRenderingContext2D, sim: Pendulum, w: number, h: number) 
 }
 
 /** Runs the cart and poles on a canvas until disposed. */
-function run(canvas: HTMLCanvasElement, poles: number, on: { grab(): void; state(state: Pendulum["state"]): void }) {
+function run(canvas: HTMLCanvasElement, poles: number, on: { grab(): void; steer(to: number): void; state(state: Pendulum["state"]): void }) {
   const sim = new Pendulum(poles);
   let state = sim.state;
   const loop = animate(canvas, {
@@ -125,8 +127,10 @@ function run(canvas: HTMLCanvasElement, poles: number, on: { grab(): void; state
     const { scale, x, y } = place(box.width, box.height);
     return { x: (e.clientX - box.left - x) / scale, y: (y - (e.clientY - box.top)) / scale, reach: REACH / scale };
   };
-  /** The cart or weight nearest to a pointer, if any is within reach. */
+  /** The cart (0) or weight nearest to a pointer, if any is within reach. */
   const nearest = (e: { clientX: number; clientY: number }) => {
+    // Something else has hold of it while it is set upright.
+    if (sim.state === "lifting") return null;
     const { x, y, reach } = where(e);
     const distances = sim.points().map((p) => Math.hypot(p.x - x, p.y - y));
     const best = distances.indexOf(Math.min(...distances));
@@ -134,21 +138,27 @@ function run(canvas: HTMLCanvasElement, poles: number, on: { grab(): void; state
   };
 
   let finger: number | null = null;
+  let held = 0;
+  /** Dragging the cart tells the controller where to go; dragging a weight pulls on it. */
+  const drag = (e: PointerEvent) => {
+    const { x, y } = where(e);
+    if (held) sim.hand = { on: held, x, y };
+    else on.steer(Math.min(FURTHEST, Math.max(-FURTHEST, Math.round(x * 100))));
+  };
   canvas.addEventListener("pointerdown", (e) => {
     const found = nearest(e);
     if (finger !== null || found === null || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     finger = e.pointerId;
-    const { x, y } = where(e);
-    sim.hand = { on: found, x, y };
+    held = found;
+    drag(e);
     on.grab();
   });
   canvas.addEventListener("pointermove", (e) => {
     if (finger === null) canvas.style.cursor = nearest(e) === null ? "" : "grab";
     if (finger !== e.pointerId) return;
     canvas.style.cursor = "grabbing";
-    const { x, y } = where(e);
-    sim.hand = { ...sim.hand!, x, y };
+    drag(e);
   });
   canvas.addEventListener("lostpointercapture", (e) => {
     if (finger !== e.pointerId) return;
@@ -172,7 +182,6 @@ function run(canvas: HTMLCanvasElement, poles: number, on: { grab(): void; state
 export default function PendulumPlayer({ onHint }: { onHint: (hint: string) => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const player = useRef<ReturnType<typeof run> | null>(null);
-  const side = useRef(1);
   const [poles, setPoles] = useState<Poles>("1");
   const [target, setTarget] = useState(0);
   const [state, setState] = useState<Pendulum["state"]>("balancing");
@@ -181,7 +190,7 @@ export default function PendulumPlayer({ onHint }: { onHint: (hint: string) => v
   useEffect(() => {
     const canvas = document.createElement("canvas");
     stage.current!.append(canvas);
-    const created = run(canvas, Number(poles), { grab: () => setPlaying(true), state: setState });
+    const created = run(canvas, Number(poles), { grab: () => setPlaying(true), steer: setTarget, state: setState });
     player.current = created;
     setState("balancing");
     return () => {
@@ -195,7 +204,7 @@ export default function PendulumPlayer({ onHint }: { onHint: (hint: string) => v
     player.current!.paint();
   }, [target, poles]);
   useEffect(() => player.current!.play(playing), [playing, poles]);
-  useEffect(() => onHint("Corrects itself 200 times a second. Push it."), [onHint]);
+  useEffect(() => onHint("200 corrections a second. Drag or push it."), [onHint]);
 
   return (
     <>
@@ -229,15 +238,14 @@ export default function PendulumPlayer({ onHint }: { onHint: (hint: string) => v
             name="Cart"
             label="Cart position, centimeters from the middle"
             value={target}
-            most={60}
+            most={FURTHEST}
             step={10}
             onChange={setTarget}
           />
           <Button
             className="sim-button sim-action"
             onPress={() => {
-              player.current!.sim.push(PUSH[poles] * side.current);
-              side.current *= -1;
+              player.current!.sim.push(PUSH[poles]);
               setPlaying(true);
             }}
           >

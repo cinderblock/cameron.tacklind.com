@@ -18,9 +18,11 @@ const LOST = 1;
 /** After a fall it swings free, and then is set upright again, for this many seconds each. */
 const SWING_TIME = 2.5;
 const LIFT_TIME = 1.5;
-/** A hand: a spring from the finger. Pulling further than `yank` puts its full strength in. */
-const HAND = { spring: 25, damping: 0.6, limit: 4, yank: 0.35 };
-/** Short of that, the most a hand pulls a balancing weight with, for one to three poles: what they can take. */
+/** Pushes this many seconds apart or less count as one burst. */
+const PUSH_REST = 1;
+/** A hand: a spring from the finger. Pulling further than `gentle` puts more in, up to full strength at `yank`. */
+const HAND = { spring: 25, damping: 0.6, limit: 4, gentle: 0.25, yank: 0.4 };
+/** Up to `gentle`, the most a hand pulls a balancing weight with, for one to three poles: what they can take. */
 const GENTLE = [1.2, 0.15, 0.05];
 /** How quickly the cart follows a new target position, rad/s. */
 const FOLLOW = 2.2;
@@ -42,7 +44,7 @@ export class Pendulum {
   state: "balancing" | "fallen" | "lifting" = "balancing";
   /** Where the cart should be. */
   target = 0;
-  /** What a hand has hold of (0 is the cart, then each weight), and where it pulls it to. */
+  /** Which weight a hand has hold of, counting up from 1, and where it pulls it to. */
   hand: { on: number; x: number; y: number } | null = null;
 
   /** How much the controller pushes for each unit of error in position, angles, and their speeds. */
@@ -50,6 +52,8 @@ export class Pendulum {
   /** The target, smoothed into something the cart can follow: position and speed. */
   private lead = [0, 0];
   private since = 0;
+  private side = -1;
+  private sincePush = Infinity;
   private liftFrom: number[] = [];
   private spare = 0;
   private steps = 0;
@@ -119,9 +123,15 @@ export class Pendulum {
     return points;
   }
 
-  /** A sideways knock that tips the poles over as one, by the speed the top gains. */
+  /**
+   * A sideways knock that tips the poles over as one, by the speed the top gains.
+   * Knocks in quick succession go the same way, so they add up; after a rest, it takes turns.
+   */
   push(speed: number) {
-    if (this.state !== "lifting") this.rate = this.rate.map((r, k) => (k ? r + speed / HEIGHT : r));
+    if (this.state === "lifting") return;
+    if (this.sincePush > PUSH_REST) this.side *= -1;
+    this.sincePush = 0;
+    this.rate = this.rate.map((r, k) => (k ? r + (this.side * speed) / HEIGHT : r));
   }
 
   advance(seconds: number) {
@@ -152,8 +162,9 @@ export class Pendulum {
         vx += length * Math.cos(at[j]) * rate[j];
         vy -= length * Math.sin(at[j]) * rate[j];
       }
-      const gently = on > 0 && this.state === "balancing" && Math.hypot(x - held.x, y - held.y) < HAND.yank;
-      const limit = gently ? GENTLE[this.links - 1] : HAND.limit;
+      const far = (Math.hypot(x - held.x, y - held.y) - HAND.gentle) / (HAND.yank - HAND.gentle);
+      const effort = this.state === "balancing" ? Math.min(1, Math.max(0, far)) : 1;
+      const limit = GENTLE[this.links - 1] + (HAND.limit - GENTLE[this.links - 1]) * effort ** 2;
       let fx = HAND.spring * (x - held.x) - HAND.damping * vx;
       let fy = HAND.spring * (y - held.y) - HAND.damping * vy;
       const most = Math.min(1, limit / Math.hypot(fx, fy));
@@ -182,6 +193,7 @@ export class Pendulum {
 
   private step() {
     this.since += STEP;
+    this.sincePush += STEP;
     if (this.state === "lifting") {
       this.lift();
       return;

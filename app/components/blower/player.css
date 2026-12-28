@@ -231,6 +231,11 @@
   pointer-events: none;
 }
 
+/* Sets the speed and the current apart from the dial's two names. */
+.motor-numbers span:nth-child(n + 3):not(:last-child) {
+  margin-top: 0.3em;
+}
+
 .sim-row > .sim-action {
   width: auto;
   padding: 0 0.9rem;
@@ -246,11 +251,9 @@
   position: absolute;
   top: calc(50% - 0.45rem);
   left: 50%;
-  width: 2px;
-  height: 0.9rem;
-  padding-top: 0.95rem;
-  background: linear-gradient(#a3aebd, #a3aebd) no-repeat 0 0 / 2px 0.9rem;
-  text-indent: -0.2rem;
+  padding-top: 1.15rem;
+  transform: translateX(-50%);
+  background: linear-gradient(#a3aebd, #a3aebd) no-repeat 50% 0 / 2px 0.9rem;
   font-size: 0.6875rem;
   line-height: 1;
   color: #a3aebd;
