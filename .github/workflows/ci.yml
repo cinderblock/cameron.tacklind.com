@@ -1,8 +1,8 @@
 name: CI
 
-# Deployment is handled by Cloudflare Workers Builds (a git-connected build:
-# master deploys to production, other branches upload preview versions; see
-# "Deployment" in the README). This workflow just keeps the code honest.
+# Deployment is handled by Workers Builds (Cloudflare builds and deploys each
+# push; see "Deployment" in the README). This workflow just keeps the code
+# honest, and deploys nothing.
 
 on:
   push:
@@ -17,12 +17,10 @@ concurrency:
 
 jobs:
   ci:
-    # Pinned: when ubuntu-latest moved to 26.04, Playwright 1.58 could not
-    # install its browsers there. Try ubuntu-latest again on a Playwright bump.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -41,8 +39,9 @@ jobs:
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
 
+      # "hosting" builds the site and serves it with wrangler dev.
       - name: Run tests
-        run: bun run test --project=chromium
+        run: bun run test --project=chromium --project=hosting
 
       - name: Upload Playwright report
         if: failure()

@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { type MachineCounts, readT3 } from "./t3-prompts";
 
 const dir = process.env.ACTIVITY_COUNTS_DIR;
-if (!dir) throw new Error("Set ACTIVITY_COUNTS_DIR to the shared folder for counts");
+if (!dir)
+  throw new Error("Set ACTIVITY_COUNTS_DIR to the shared folder for counts");
 
 const counts: MachineCounts = {
   generatedAt: new Date().toISOString(),

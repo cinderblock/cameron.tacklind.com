@@ -17,7 +17,13 @@ const ABOUT: Record<Mode, string> = {
 };
 
 /** Runs the motor on a canvas until disposed. */
-function run(canvas: HTMLCanvasElement, grip: HTMLElement, speed: HTMLElement, current: HTMLElement, onGrab: () => void) {
+function run(
+  canvas: HTMLCanvasElement,
+  grip: HTMLElement,
+  speed: HTMLElement,
+  current: HTMLElement,
+  onGrab: () => void,
+) {
   const motor = new Motor();
   const history: number[][] = [];
   let sinceSample = 0;
@@ -39,7 +45,8 @@ function run(canvas: HTMLCanvasElement, grip: HTMLElement, speed: HTMLElement, c
   const loop = animate(canvas, {
     advance,
     write,
-    paint: (context, w, h) => draw(context, motor, history, finger && finger.angle, w, h),
+    paint: (context, w, h) =>
+      draw(context, motor, history, finger && finger.angle, w, h),
   });
 
   // Holding the rotor: it follows the finger around the shaft.
@@ -97,7 +104,11 @@ function run(canvas: HTMLCanvasElement, grip: HTMLElement, speed: HTMLElement, c
 }
 
 /** A brushless motor to drive three ways, load, and grab. */
-export default function MotorPlayer({ onHint }: { onHint: (hint: string) => void }) {
+export default function MotorPlayer({
+  onHint,
+}: {
+  onHint: (hint: string) => void;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const grip = useRef<HTMLDivElement>(null);
   const speedText = useRef<HTMLElement>(null);
@@ -111,7 +122,13 @@ export default function MotorPlayer({ onHint }: { onHint: (hint: string) => void
   useEffect(() => {
     const canvas = document.createElement("canvas");
     stage.current!.append(canvas);
-    const created = run(canvas, grip.current!, speedText.current!, currentText.current!, () => setPlaying(true));
+    const created = run(
+      canvas,
+      grip.current!,
+      speedText.current!,
+      currentText.current!,
+      () => setPlaying(true),
+    );
     sim.current = created;
     return () => {
       created.dispose();
@@ -177,7 +194,11 @@ export default function MotorPlayer({ onHint }: { onHint: (hint: string) => void
             step={10}
             onChange={setTarget}
           />
-          <ToggleButton className="sim-button sim-action" isSelected={loaded} onChange={setLoaded}>
+          <ToggleButton
+            className="sim-button sim-action"
+            isSelected={loaded}
+            onChange={setLoaded}
+          >
             Load
           </ToggleButton>
         </div>

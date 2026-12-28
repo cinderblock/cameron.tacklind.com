@@ -15,9 +15,20 @@
 
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { type DayCounts, type MachineCounts, readT3, toLocalDateKey } from "./t3-prompts";
+import {
+  type DayCounts,
+  type MachineCounts,
+  readT3,
+  toLocalDateKey,
+} from "./t3-prompts";
 
-const OUTPUT = join(import.meta.dir, "..", "app", "data", "claude-activity.json");
+const OUTPUT = join(
+  import.meta.dir,
+  "..",
+  "app",
+  "data",
+  "claude-activity.json",
+);
 const WEEKS = 53;
 
 type Cell = { date: string; count: number; future?: boolean };
@@ -29,14 +40,19 @@ function listOtherMachines(dir: string): string[] | null {
   try {
     return readdirSync(dir).filter((name) => name.endsWith(".json"));
   } catch (error) {
-    console.log(`Only this machine's prompts counted: ${error instanceof Error ? error.message : error}`);
+    console.log(
+      `Only this machine's prompts counted: ${error instanceof Error ? error.message : error}`,
+    );
     return null;
   }
 }
 
 async function main(): Promise<void> {
   const dir = process.env.ACTIVITY_COUNTS_DIR;
-  if (!dir) throw new Error("Set ACTIVITY_COUNTS_DIR to the folder with other machines' counts");
+  if (!dir)
+    throw new Error(
+      "Set ACTIVITY_COUNTS_DIR to the folder with other machines' counts",
+    );
 
   const previous = (await Bun.file(OUTPUT).json()) as Activity;
   const typed = readT3();
@@ -44,18 +60,26 @@ async function main(): Promise<void> {
 
   const files = listOtherMachines(dir);
   for (const name of files ?? []) {
-    const { generatedAt, days } = (await Bun.file(join(dir, name)).json()) as MachineCounts;
-    for (const [date, count] of Object.entries(days)) typed.set(date, (typed.get(date) ?? 0) + count);
+    const { generatedAt, days } = (await Bun.file(
+      join(dir, name),
+    ).json()) as MachineCounts;
+    for (const [date, count] of Object.entries(days))
+      typed.set(date, (typed.get(date) ?? 0) + count);
     console.log(`Added another machine's counts from ${generatedAt}`);
   }
 
   // A big drop means a database changed shape, not that threads were deleted.
   // Without the other machines' counts, a drop is expected.
   if (files?.length) {
-    const known = previous.cells.filter((c) => c.date >= t3Start && c.date < previous.today);
+    const known = previous.cells.filter(
+      (c) => c.date >= t3Start && c.date < previous.today,
+    );
     const before = known.reduce((a, c) => a + c.count, 0);
     const now = known.reduce((a, c) => a + (typed.get(c.date) ?? 0), 0);
-    if (now < before * 0.9) throw new Error(`T3 Code now has ${now} prompts for days that had ${before}`);
+    if (now < before * 0.9)
+      throw new Error(
+        `T3 Code now has ${now} prompts for days that had ${before}`,
+      );
   }
 
   const perDay: DayCounts = new Map(typed);

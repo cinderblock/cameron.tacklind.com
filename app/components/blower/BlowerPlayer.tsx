@@ -37,7 +37,7 @@ function Choice<T extends string>(props: {
       selectionMode="single"
       disallowEmptySelection
       selectedKeys={[props.value]}
-      onSelectionChange={keys => props.onChange([...keys][0] as T)}
+      onSelectionChange={(keys) => props.onChange([...keys][0] as T)}
     >
       {props.options.map(([id, name]) => (
         <ToggleButton key={id} id={id} className="sim-button">
@@ -48,14 +48,21 @@ function Choice<T extends string>(props: {
   );
 }
 
-function Legend(props: { title: string; unit: string; ends: [number, number]; bar: string }) {
+function Legend(props: {
+  title: string;
+  unit: string;
+  ends: [number, number];
+  bar: string;
+}) {
   return (
     <div className="sim-legend">
       {props.title}, {props.unit}
       <div className="sim-legend-bar" style={{ background: props.bar }} />
       <div className="sim-legend-ends">
-        {props.ends.map(value => (
-          <span key={value}>{value.toLocaleString("en-US", { maximumFractionDigits: 1 })}</span>
+        {props.ends.map((value) => (
+          <span key={value}>
+            {value.toLocaleString("en-US", { maximumFractionDigits: 1 })}
+          </span>
         ))}
       </div>
     </div>
@@ -68,14 +75,17 @@ export default function BlowerPlayer({ bundle }: { bundle: Bundle }) {
   const scene = useRef<BlowerScene | null>(null);
   const [ranges, setRanges] = useState<BlowerScene["ranges"] | null>(null);
   const [field, setField] = useState<Field | null>(null);
-  const [fieldState, setFieldState] = useState<"none" | "loading" | "failed">("none");
+  const [fieldState, setFieldState] = useState<"none" | "loading" | "failed">(
+    "none",
+  );
   const [settings, setSettings] = useState<Settings>(() => ({
     cut: "off",
     at: 0,
     face: "speed",
     playing: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   }));
-  const change = (part: Partial<Settings>) => setSettings(s => ({ ...s, ...part }));
+  const change = (part: Partial<Settings>) =>
+    setSettings((s) => ({ ...s, ...part }));
 
   useEffect(() => {
     const created = new BlowerScene(stage.current!, bundle, settings);
@@ -118,10 +128,17 @@ export default function BlowerPlayer({ bundle }: { bundle: Bundle }) {
         />
         {cut !== "off" && !field ? (
           <p className="sim-status" role="status">
-            {fieldState === "failed" ? "Cut data didn't load." : "Loading cut data…"}
+            {fieldState === "failed"
+              ? "Cut data didn't load."
+              : "Loading cut data…"}
           </p>
         ) : cut !== "off" && face === "pressure" ? (
-          <Legend title="Pressure" unit="kPa" ends={info.field.pressure} bar={GRADIENTS.pressure} />
+          <Legend
+            title="Pressure"
+            unit="kPa"
+            ends={info.field.pressure}
+            bar={GRADIENTS.pressure}
+          />
         ) : (
           <Legend
             title="Air speed"
@@ -144,7 +161,12 @@ export default function BlowerPlayer({ bundle }: { bundle: Bundle }) {
               <Play size={18} fill="currentColor" aria-hidden="true" />
             )}
           </Button>
-          <Choice label="Cross section" value={cut} options={CUTS} onChange={chooseCut} />
+          <Choice
+            label="Cross section"
+            value={cut}
+            options={CUTS}
+            onChange={chooseCut}
+          />
         </div>
         <div className="sim-row">
           {range ? (
@@ -160,7 +182,7 @@ export default function BlowerPlayer({ bundle }: { bundle: Bundle }) {
                 minValue={Math.ceil(range[0] * 10) / 10}
                 maxValue={Math.floor(range[1] * 10) / 10}
                 step={0.1}
-                onChange={at => change({ at: at as number })}
+                onChange={(at) => change({ at: at as number })}
               >
                 <SliderTrack className="sim-track">
                   <SliderThumb className="sim-thumb" />
@@ -171,11 +193,13 @@ export default function BlowerPlayer({ bundle }: { bundle: Bundle }) {
                 label="Color the cut by"
                 value={face}
                 options={FACES}
-                onChange={f => change({ face: f })}
+                onChange={(f) => change({ face: f })}
               />
             </>
           ) : (
-            <p className="sim-hint">Drag to turn it, or pick a cut to look inside.</p>
+            <p className="sim-hint">
+              Drag to turn it, or pick a cut to look inside.
+            </p>
           )}
         </div>
       </div>

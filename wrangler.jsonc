@@ -1,17 +1,25 @@
-// Cloudflare Workers (static assets only — no Worker script).
-// Workers Builds deploys `master` as the production version and uploads every
-// other branch as a preview version with its own *.workers.dev preview URL.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // A static site on Workers static assets: no Worker script (no "main"), so
+  // every request is an asset request.
   "name": "cameron-tacklind-com",
-  "compatibility_date": "2026-11-01",
+  "compatibility_date": "2026-12-09",
   "assets": {
+    // The prerendered site (react-router.config.ts).
     "directory": "./build/client",
-    // Unknown paths get build/client/404.html with a real 404 status.
+    // Unknown paths get build/client/404.html with a 404 status.
     "not_found_handling": "404-page",
-    // /about serves /about/index.html; /about/ redirects to /about.
+    // React Router's URLs have no trailing slash: /about is about/index.html,
+    // and /about/ redirects to /about.
     "html_handling": "drop-trailing-slash",
   },
+  // The custom domain is managed in the ops repo, not here. Production is
+  // served only there; branches get workers.dev Preview URLs.
+  "workers_dev": false,
   "preview_urls": true,
-  "workers_dev": true,
+  // Settings for `wrangler preview` (Workers Builds' preview branches). Empty:
+  // previews serve the same assets as production.
+  "previews": {},
+  // `bun run preview`. Wrangler's default port, 8787, is often taken.
+  "dev": { "ip": "0.0.0.0", "port": 4173 },
 }

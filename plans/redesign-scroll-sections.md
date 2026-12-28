@@ -26,18 +26,19 @@ Turn the current single-hero landing page into a multi-section scrolling site th
 
 ## Proposed Section Layout
 
-| # | Section | Visual | Text | Unique CTA |
-|---|---------|--------|------|-----------|
-| 1 | Hero | Gradient only (no photo); centered name + tagline + tooltips | Existing hero content | Chevron-down → scroll to §2 |
-| 2 | Roboticist | Photo of a robot/PCB/control work | "From BLDC to Kalman — control systems across medical, wearable, commercial, art." | Link to GitHub → `github.com/cinderblock` |
-| 3 | Artist | Photo of an art installation (RadiaLumia / OPUS / etc.) | "Art that lights up the desert." | Link to foldhaus.com/radialumia (featured installation) |
-| 4 | Maker | Photo of fabrication work (3D print, PCB, metal, fabric, wood) | "Built with 3D, PCBs, metal, fabric, wood." | Link to a specific project page (TBD, placeholder for now) |
-| 5 | FIRST | Photo from FIRST competition / volunteering | "Team 8 alum, Bloomhouse mentor, 2023 Volunteer of the Year." | Link to TBA 2023 award page (already in current site) |
-| 6 | Connect | Portrait photo + social icons grid | "Reach out." | Each social icon = its own unique destination (no duplicate-link rule violation since each is a distinct service) |
+| #   | Section    | Visual                                                         | Text                                                                               | Unique CTA                                                                                                        |
+| --- | ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | Hero       | Gradient only (no photo); centered name + tagline + tooltips   | Existing hero content                                                              | Chevron-down → scroll to §2                                                                                       |
+| 2   | Roboticist | Photo of a robot/PCB/control work                              | "From BLDC to Kalman — control systems across medical, wearable, commercial, art." | Link to GitHub → `github.com/cinderblock`                                                                         |
+| 3   | Artist     | Photo of an art installation (RadiaLumia / OPUS / etc.)        | "Art that lights up the desert."                                                   | Link to foldhaus.com/radialumia (featured installation)                                                           |
+| 4   | Maker      | Photo of fabrication work (3D print, PCB, metal, fabric, wood) | "Built with 3D, PCBs, metal, fabric, wood."                                        | Link to a specific project page (TBD, placeholder for now)                                                        |
+| 5   | FIRST      | Photo from FIRST competition / volunteering                    | "Team 8 alum, Bloomhouse mentor, 2023 Volunteer of the Year."                      | Link to TBA 2023 award page (already in current site)                                                             |
+| 6   | Connect    | Portrait photo + social icons grid                             | "Reach out."                                                                       | Each social icon = its own unique destination (no duplicate-link rule violation since each is a distinct service) |
 
 **Button uniqueness audit**:
+
 - Chevron-down (§1): scroll behavior. Unique.
-- GitHub CTA (§2): external profile. Also appears in §6 social icons → **conflict**. Resolution: §2 CTA goes to a specific *repo* (e.g. `react-smoothie` since it's already in the tooltip) rather than the profile. Or use LinkedIn here. **Open question 1.**
+- GitHub CTA (§2): external profile. Also appears in §6 social icons → **conflict**. Resolution: §2 CTA goes to a specific _repo_ (e.g. `react-smoothie` since it's already in the tooltip) rather than the profile. Or use LinkedIn here. **Open question 1.**
 - foldhaus.com (§3): external. Not duplicated. ✓
 - Maker external (§4): TBD. ✓
 - FIRST/TBA award (§5): external. Not duplicated. ✓
@@ -123,6 +124,7 @@ User asked to add AI/prompting/physical-AI angle and a GitHub-style weekly activ
 CF Pages cannot reach `~/.claude/projects`, so the generator runs locally on Cameron's machine. Options to automate:
 
 **Option A — Windows Task Scheduler** (recommended):
+
 1. `schtasks /create /sc daily /st 06:00 /tn "cameron.tacklind.com-activity" /tr "pwsh -NoProfile -Command \"cd 'C:\Users\camer\git\Personal Projects\cameron.tacklind.com'; bun run activity; git add app/data/claude-activity.json; git diff --staged --quiet || (git commit -m 'Daily Claude activity refresh'; git push)\""`
 2. Scheduler runs the job at 6 AM local; if the JSON changed, it commits and pushes, triggering a CF Pages rebuild of the active branch.
 

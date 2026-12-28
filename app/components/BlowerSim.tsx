@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import roboticist from "../images/roboticist.jpg?picture";
+import { FIGURE_SIZES, Picture } from "./Picture";
 import { load, type Bundle } from "./blower/data";
 import "./blower/player.css";
 
@@ -8,10 +10,10 @@ const BlowerPlayer = lazy(importPlayer);
 const Still = ({ status }: { status?: string }) => (
   <>
     <div className="sim-stage">
-      <img
-        src="/photos/roboticist.jpg"
+      <Picture
+        src={roboticist}
+        sizes={FIGURE_SIZES}
         alt="Simulation of air streaming through a spinning centrifugal blower, colored by speed from slow blue at the inlet to fast orange through the blades."
-        loading="lazy"
       />
       {status && (
         <p className="sim-status" role="status">
@@ -38,10 +40,13 @@ export function BlowerSim() {
         return;
       }
       setStatus("Loading the simulation…");
-      Promise.all([load(), importPlayer()]).then(([data]) => setBundle(data), (error: unknown) => {
-        console.error(error);
-        setStatus("The 3D simulation didn't load.");
-      });
+      Promise.all([load(), importPlayer()]).then(
+        ([data]) => setBundle(data),
+        (error: unknown) => {
+          console.error(error);
+          setStatus("The 3D simulation didn't load.");
+        },
+      );
     };
     const { connection } = navigator as { connection?: { saveData: boolean } };
     const saveData = connection?.saveData;
@@ -52,7 +57,10 @@ export function BlowerSim() {
         if (entry.isIntersecting) timer = window.setTimeout(start, 400);
       },
       // Reaching the section above counts. Margins only apply to the element that scrolls, so name it.
-      { root: root.current!.closest(".page"), rootMargin: saveData ? "0px" : "0px 0px 50% 0px" },
+      {
+        root: root.current!.closest(".page"),
+        rootMargin: saveData ? "0px" : "0px 0px 50% 0px",
+      },
     );
     observer.observe(root.current!);
     return () => {

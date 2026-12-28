@@ -1,0 +1,19 @@
+# Response headers for Workers static assets:
+# https://developers.cloudflare.com/workers/static-assets/headers/
+# No script-src or style-src: React Router writes inline scripts into each page.
+# HSTS leaves out includeSubDomains, since a site's subdomains may not all be
+# HTTPS; add it (and preload) where they are.
+/*
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Strict-Transport-Security: max-age=63072000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# No year-long immutable Cache-Control for /assets/*, even though Vite names
+# those files by content hash. Rules here apply to every response on a
+# matching path, including the 404 for a missing file. Right after a deploy,
+# a fresh page can ask for a new asset before it's served everywhere, and the
+# browser would then keep that 404 for a year. The default
+# (max-age=0, must-revalidate, plus an ETag) costs a 304 per asset per visit.

@@ -7,6 +7,7 @@
   "trailingComma": "all",
   "ignorePatterns": [
     "app/data/claude-activity.json",
+    "public/blower/scene.json",
     ".claude/settings.local.json"
   ]
 }

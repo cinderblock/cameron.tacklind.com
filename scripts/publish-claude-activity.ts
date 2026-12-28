@@ -23,7 +23,10 @@ function log(text: string): void {
 
 function run(...cmd: string[]): string {
   // A long timeout, for when other work has the machine starved.
-  const { exitCode, stdout, stderr } = Bun.spawnSync(cmd, { cwd: ROOT, timeout: 600_000 });
+  const { exitCode, stdout, stderr } = Bun.spawnSync(cmd, {
+    cwd: ROOT,
+    timeout: 600_000,
+  });
   if (exitCode !== 0) {
     const output = stderr.toString().trim() || `exit ${exitCode}`;
     // Bun prints the source around an uncaught error first.
@@ -40,14 +43,26 @@ async function waitForChecks(sha: string): Promise<void> {
   while (Date.now() < deadline) {
     await Bun.sleep(30_000);
     const checks = JSON.parse(
-      run("gh", "api", `repos/{owner}/{repo}/commits/${sha}/check-runs`, "--jq", "[.check_runs[] | {name, status, conclusion}]"),
+      run(
+        "gh",
+        "api",
+        `repos/{owner}/{repo}/commits/${sha}/check-runs`,
+        "--jq",
+        "[.check_runs[] | {name, status, conclusion}]",
+      ),
     ) as Check[];
-    if (checks.length === 0 || checks.some((c) => c.status !== "completed")) continue;
-    const failed = checks.filter((c) => !["success", "neutral", "skipped"].includes(c.conclusion ?? ""));
-    if (failed.length > 0) throw new Error(`Deploy failed: ${failed.map((c) => c.name).join(", ")}`);
+    if (checks.length === 0 || checks.some((c) => c.status !== "completed"))
+      continue;
+    const failed = checks.filter(
+      (c) => !["success", "neutral", "skipped"].includes(c.conclusion ?? ""),
+    );
+    if (failed.length > 0)
+      throw new Error(`Deploy failed: ${failed.map((c) => c.name).join(", ")}`);
     return;
   }
-  throw new Error(`Deploy not finished after ${CHECKS_TIMEOUT_MINUTES} minutes`);
+  throw new Error(
+    `Deploy not finished after ${CHECKS_TIMEOUT_MINUTES} minutes`,
+  );
 }
 
 function notify(message: string): void {
@@ -60,9 +75,12 @@ function notify(message: string): void {
     $app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($xml))`;
   // Windows PowerShell: version 7 can't load these notification types.
-  const { exitCode, stderr } = Bun.spawnSync(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], {
-    env: { ...process.env, MESSAGE: message.slice(0, 200) },
-  });
+  const { exitCode, stderr } = Bun.spawnSync(
+    ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+    {
+      env: { ...process.env, MESSAGE: message.slice(0, 200) },
+    },
+  );
   if (exitCode !== 0) log(`Notification failed: ${stderr.toString().trim()}`);
 }
 

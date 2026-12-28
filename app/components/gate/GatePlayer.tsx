@@ -11,7 +11,12 @@ const RING = 0.96;
 
 /** Compiles the gate's shaders without freezing the page, or throws with the reason. */
 async function setUp(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
   if (!gl) throw new Error("No WebGL2");
   // Compiling takes seconds in some browsers. Asking for any result blocks until it's done, so ask only for this.
   const background = gl.getExtension("KHR_parallel_shader_compile");
@@ -30,10 +35,19 @@ async function setUp(canvas: HTMLCanvasElement) {
   gl.linkProgram(program);
   // Firefox has no such extension and will block below, so let it show the loading message first.
   if (!background) await new Promise((done) => setTimeout(done, 100));
-  while (background && !gl.isContextLost() && !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR))
+  while (
+    background &&
+    !gl.isContextLost() &&
+    !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR)
+  )
     await new Promise((done) => setTimeout(done, 50));
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error([gl.getProgramInfoLog(program), ...shaders.map((s) => gl.getShaderInfoLog(s))].join("\n"));
+    throw new Error(
+      [
+        gl.getProgramInfoLog(program),
+        ...shaders.map((s) => gl.getShaderInfoLog(s)),
+      ].join("\n"),
+    );
   gl.useProgram(program);
   // The vertex shader derives every LED from gl_VertexID, but WebGL2 still needs a vertex array to draw.
   gl.bindVertexArray(gl.createVertexArray());
@@ -48,7 +62,11 @@ async function setUp(canvas: HTMLCanvasElement) {
 }
 
 /** Runs the lights on a canvas until disposed. */
-function run(canvas: HTMLCanvasElement, engine: GateEngine, { gl, at }: Awaited<ReturnType<typeof setUp>>) {
+function run(
+  canvas: HTMLCanvasElement,
+  engine: GateEngine,
+  { gl, at }: Awaited<ReturnType<typeof setUp>>,
+) {
   const u = {
     drawn: at("u_drawn"),
     size: at("u_point_size"),
@@ -82,7 +100,13 @@ function run(canvas: HTMLCanvasElement, engine: GateEngine, { gl, at }: Awaited<
     gl.uniform1i(u.split, engine.split);
     gl.uniform1f(u.mix, engine.mix);
     gl.uniform2f(u.tilt, engine.tilt[0], engine.tilt[1]);
-    gl.uniform4f(u.audio, engine.audio.level, engine.audio.bass, engine.audio.mid, engine.audio.treble);
+    gl.uniform4f(
+      u.audio,
+      engine.audio.level,
+      engine.audio.bass,
+      engine.audio.mid,
+      engine.audio.treble,
+    );
     gl.uniform2f(u.beat, engine.audio.beatPhase, engine.audio.onset);
     gl.uniform4fv(u.ripple, engine.rippleUniforms);
     gl.uniform1i(u.ripples, engine.rippleCount);
@@ -137,11 +161,22 @@ function run(canvas: HTMLCanvasElement, engine: GateEngine, { gl, at }: Awaited<
  * The Empyrean Gate's ring of LEDs, running a browser port of its own light patterns.
  * The engine files beside this one come from github.com/cinderblock/empyreangate.org (app/gate).
  */
-export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void; takeFocus: boolean }) {
+export default function GatePlayer({
+  onClose,
+  takeFocus,
+}: {
+  onClose: () => void;
+  takeFocus: boolean;
+}) {
   const stage = useRef<HTMLDivElement>(null);
-  const lights = useRef<{ engine: GateEngine; play(value: boolean): void } | null>(null);
+  const lights = useRef<{
+    engine: GateEngine;
+    play(value: boolean): void;
+  } | null>(null);
   const [scene, setScene] = useState(SCENES[0]);
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [playing, setPlaying] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -179,7 +214,11 @@ export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void
     canvas.addEventListener("click", (e) => {
       const { theta, rn } = fromScreen(...point(e));
       if (rn > 1.08 || rn < INNER_OVER_OUTER - 0.1) return;
-      engine.tap(theta, Math.min(1, Math.max(INNER_OVER_OUTER, rn)), performance.now() / 1000);
+      engine.tap(
+        theta,
+        Math.min(1, Math.max(INNER_OVER_OUTER, rn)),
+        performance.now() / 1000,
+      );
       setPlaying(true);
     });
 
@@ -192,7 +231,10 @@ export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void
   }, []);
 
   useEffect(() => lights.current?.play(playing), [playing, state]);
-  useEffect(() => lights.current?.engine.setScene(scene, performance.now() / 1000), [scene, state]);
+  useEffect(
+    () => lights.current?.engine.setScene(scene, performance.now() / 1000),
+    [scene, state],
+  );
 
   return (
     <>
@@ -205,7 +247,9 @@ export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void
         />
         {state !== "ready" && (
           <p className="sim-status" role="status">
-            {state === "loading" ? "Loading the lights…" : "This browser can't run the lights."}
+            {state === "loading"
+              ? "Loading the lights…"
+              : "This browser can't run the lights."}
           </p>
         )}
       </div>
@@ -230,7 +274,9 @@ export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void
               selectionMode="single"
               disallowEmptySelection
               selectedKeys={[scene.id]}
-              onSelectionChange={(keys) => setScene(SCENES.find((s) => s.id === [...keys][0])!)}
+              onSelectionChange={(keys) =>
+                setScene(SCENES.find((s) => s.id === [...keys][0])!)
+              }
             >
               {SCENES.map((s) => (
                 <ToggleButton key={s.id} id={s.id} className="sim-button">
@@ -241,7 +287,9 @@ export default function GatePlayer({ onClose, takeFocus }: { onClose: () => void
           </div>
         )}
         <div className="sim-row">
-          {state !== "failed" && <p className="sim-hint">Tap the ring to send a ripple.</p>}
+          {state !== "failed" && (
+            <p className="sim-hint">Tap the ring to send a ripple.</p>
+          )}
           <Button className="sim-button gate-close" onPress={onClose}>
             Show photo
           </Button>

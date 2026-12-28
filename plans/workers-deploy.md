@@ -54,7 +54,7 @@ Bring cameron.tacklind.com's build and deploy in line with the newer sites
   Cameron says go.
 - Merge order: `scrolling` → `master` first, then this branch rebased onto it.
 - Keeping the Pages project is not a priority: letting the cutover delete it
-  (option b) is fine *if downtime stays low*. So no ops code change; the
+  (option b) is fine _if downtime stays low_. So no ops code change; the
   dry-run order of the cutover apply is what matters.
 - Favicon + OG card: yes, done before release (Phase 1 step 4).
 - Workers Builds setup: Claude drives Cameron's browser (with a yes at the
@@ -124,7 +124,7 @@ Bring cameron.tacklind.com's build and deploy in line with the newer sites
    cameron.tacklind.com) and move `home.tsx`/`404.tsx` meta to `pageMeta()`.
    Keep the existing title and description text.
 4. Icons/OG: add `scripts/icons.ts`, `public/favicon.svg`, `assets/og.svg` and
-   the generated PNGs, *if* Cameron wants a favicon/OG card designed now (open
+   the generated PNGs, _if_ Cameron wants a favicon/OG card designed now (open
    question 3). Otherwise leave it as a follow-up.
 5. **Deferred**: the repo-wide oxfmt reformat. It touches files the redesign
    is still changing (`home.tsx`, `global.css`, the heatmap, the redesign
@@ -166,34 +166,13 @@ Order chosen so the live site keeps working until one short swap:
    ```
 
    Dry run must show exactly one create: `worker cameron-tacklind-com`.
-2. **Workers Builds connection.** Claude drives Cameron's browser on his yes
-   (he asked for that; the skill's default is that the user clicks). Check
-   GitHub app repo access first: https://github.com/settings/installations →
-   Configure on "Cloudflare Workers and Pages" → the repo is covered.
-   Settings page (account ID from the skill for cinderblock projects; confirm
-   it's the account holding the tacklind.com zone):
-   https://dash.cloudflare.com/c5987fbfdbb396ef3121459c26125cc0/workers/services/view/cameron-tacklind-com/production/settings
-   → **Build** → **Connect**.
 
-   | Setting | Value |
-   | --- | --- |
-   | Git account | `cinderblock` |
-   | Repository | `cameron.tacklind.com` |
-   | Production branch | `master` |
-   | Disable builds | off |
-   | Build command | `bun run build` |
-   | Deploy command | `bunx wrangler deploy` |
-   | Preview command (non-production branch deploy command) | `bunx wrangler versions upload` |
-   | Enable preview builds (non-production branch builds) | on |
-   | Advanced: Path (root directory) | `/` |
-   | Advanced: API token (dropdown) | the existing `Workers Builds - …` token |
-   | Advanced: Variables | none |
-   | Advanced: Build caching | on |
+2. **Workers Builds connection.** Part of ops change A since 2026-12-25: the
+   Worker's `builds:` block in the ops config creates it. By hand only:
+   Cloudflare's GitHub app needs access to the repo
+   (https://github.com/settings/installations).
 
-   Saving doesn't build; the next push does. Check with
-   `cd ~/git/Personal Projects/ops/cloudflare && bun builds cameron-tacklind-com`
-   and the `Workers Builds: cameron-tacklind-com` check run on the commit.
-3. **Verify on workers.dev** (still no domain change): home 200, unknown path
+3. **Verify on a preview URL** (`workers_dev` is off, so branches only) (still no domain change): home 200, unknown path
    404 with the not-found page, `/og.png` and `/favicon.svg` 200, page matches
    the live site. A provisioned-but-never-deployed worker answers 503.
 4. **Ops change B: move the domain.** Replace the `cameron.tacklind.com`
@@ -221,16 +200,17 @@ Order chosen so the live site keeps working until one short swap:
    down and there's no Pages project to fall back to. Mitigation: step 3
    must pass first; on failure, attach the domain to the worker from the
    dashboard (with Cameron's yes) and fix ops after.
+
 5. After cutover: drop the README "Migration status" section, and run the
    same move for blake.tacklind.com and tacklind.com (separate work).
 
 ### Merge order
 
-Current step: **waiting for photos on `scrolling` and its merge to `master`.**
-Then: rebase `workers-deploy` onto `master` (it is unpushed, so no force),
-run `bun run fmt` and commit the reformat, rerun every check and the
-screenshot comparison, open a PR (CI is free, public repo), merge on
-Cameron's yes, then Phase 3.
+Current step: **rebased onto `master` and caught up with ssg-base
+(2026-12-28), local only.** Next: ops change A right before the merge, then
+the merge, then the rest of Phase 3, each on Cameron's yes. Merging removes the
+Pages deploy, so the live site stops updating (daily activity counts included)
+until change B moves the domain: do both in one sitting.
 
 `scrolling` → `master` first (the redesign thread's work), then
 `workers-deploy` rebased onto `master` and merged. If `scrolling` lands while
@@ -247,7 +227,7 @@ for the production deploy, so the cutover waits for both merges.
 - [x] Phase 1 toolchain (`bf86962`, `cee16b6`, `82e9268`, `d20a3da`); reformat deferred
 - [x] Phase 2 deploy config + README (`04f7087`)
 - [x] Ops changes A and B and Workers Builds table drafted (this file)
-- [ ] Rebase onto master after the redesign merges, then oxfmt reformat commit
+- [x] Rebased onto master, reformatted, and caught up with ssg-base `7a0fc3e`
 - [ ] PR + merge to master
 - [ ] Phase 3 A: provision worker (staged → yes → applied)
 - [ ] Phase 3: Workers Builds connected

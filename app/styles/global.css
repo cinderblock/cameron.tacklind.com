@@ -17,7 +17,8 @@
   --gradient-spot-1: rgba(16, 185, 129, 0.4);
   --gradient-spot-2: rgba(30, 120, 255, 0.35);
   --gradient-spot-3: rgba(160, 100, 255, 0.3);
-  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  --font-sans:
+    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Oxygen, Ubuntu, sans-serif;
 }
 
@@ -51,9 +52,21 @@ html {
   color: var(--color-text);
   background-color: var(--color-background);
   background-image:
-    radial-gradient(ellipse at var(--gx1, 25%) var(--gy1, 0%), var(--gradient-spot-1) 0%, transparent 50%),
-    radial-gradient(ellipse at var(--gx2, 75%) var(--gy2, 15%), var(--gradient-spot-2) 0%, transparent 50%),
-    radial-gradient(ellipse at var(--gx3, 50%) var(--gy3, 85%), var(--gradient-spot-3) 0%, transparent 50%);
+    radial-gradient(
+      ellipse at var(--gx1, 25%) var(--gy1, 0%),
+      var(--gradient-spot-1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at var(--gx2, 75%) var(--gy2, 15%),
+      var(--gradient-spot-2) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at var(--gx3, 50%) var(--gy3, 85%),
+      var(--gradient-spot-3) 0%,
+      transparent 50%
+    );
   background-repeat: no-repeat;
   background-attachment: fixed;
   height: 100%;
@@ -126,6 +139,15 @@ body {
   width: 100%;
 }
 
+/* Only the image inside takes part in layout. */
+picture {
+  display: contents;
+}
+
+picture > source {
+  display: none;
+}
+
 .hero-face {
   width: clamp(8rem, 22vh, 11rem);
   height: auto;
@@ -155,7 +177,9 @@ body {
   padding: 0.5rem;
   border-radius: 999px;
   opacity: 0.7;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
   animation: scroll-cue-bounce 2.4s ease-in-out infinite;
 }
 
@@ -171,12 +195,19 @@ body {
 }
 
 @keyframes scroll-cue-bounce {
-  0%, 100% { transform: translate(-50%, 0); }
-  50%      { transform: translate(-50%, 6px); }
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, 6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue { animation: none; }
+  .scroll-cue {
+    animation: none;
+  }
 }
 
 /* === Generic content section (photo + text) === */
@@ -291,7 +322,11 @@ body {
 
 .section-body a {
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-primary) 45%,
+    transparent
+  );
   text-underline-offset: 3px;
 }
 
@@ -338,7 +373,10 @@ body {
   font-weight: 600;
   border-radius: 999px;
   width: fit-content;
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
   box-shadow: 0 6px 20px -6px rgba(37, 99, 235, 0.55);
 }
 
@@ -472,14 +510,24 @@ body {
   aspect-ratio: 1 / 1;
   border-radius: 2px;
   background: var(--hm-0);
-  transition: background 0.15s ease, outline-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    outline-color 0.15s ease;
   outline: 1px solid transparent;
 }
 
-.heatmap-cell.lvl-1 { background: var(--hm-1); }
-.heatmap-cell.lvl-2 { background: var(--hm-2); }
-.heatmap-cell.lvl-3 { background: var(--hm-3); }
-.heatmap-cell.lvl-4 { background: var(--hm-4); }
+.heatmap-cell.lvl-1 {
+  background: var(--hm-1);
+}
+.heatmap-cell.lvl-2 {
+  background: var(--hm-2);
+}
+.heatmap-cell.lvl-3 {
+  background: var(--hm-3);
+}
+.heatmap-cell.lvl-4 {
+  background: var(--hm-4);
+}
 
 .heatmap-cell.future {
   background: transparent;
@@ -603,7 +651,11 @@ body {
   font-weight: 600;
   user-select: text;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-primary) 45%,
+    transparent
+  );
   text-underline-offset: 3px;
 }
 
@@ -646,7 +698,9 @@ body {
 
 .social-links a {
   color: var(--color-text-muted);
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .social-links a:hover {

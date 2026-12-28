@@ -9,7 +9,12 @@ export interface Grid {
 export interface SceneInfo {
   frameDeg: number;
   maxSpeed: number;
-  tracers: { paths: number; samples: number; loopFrames: number; quantum: number };
+  tracers: {
+    paths: number;
+    samples: number;
+    loopFrames: number;
+    quantum: number;
+  };
   shapes: { name: string; points: number; triangles: number }[];
   field: {
     phases: number;
@@ -49,7 +54,8 @@ const BASE = "/blower/";
 
 async function fetchOk(name: string): Promise<Response> {
   const response = await fetch(BASE + name);
-  if (!response.ok) throw new Error(`${name}: ${response.status} ${response.statusText}`);
+  if (!response.ok)
+    throw new Error(`${name}: ${response.status} ${response.statusText}`);
   return response;
 }
 
@@ -59,7 +65,9 @@ async function unpack(name: string): Promise<ArrayBuffer> {
   // Some servers label .gz files as compressed content, which the browser then unpacks itself.
   const magic = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
   if (magic[0] !== 0x1f || magic[1] !== 0x8b) return blob.arrayBuffer();
-  return new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return new Response(
+    blob.stream().pipeThrough(new DecompressionStream("gzip")),
+  ).arrayBuffer();
 }
 
 function readShapes(info: SceneInfo, buffer: ArrayBuffer): Map<string, Shape> {
@@ -74,7 +82,10 @@ function readShapes(info: SceneInfo, buffer: ArrayBuffer): Map<string, Shape> {
   }
   for (const s of info.shapes) {
     const raw = new Int16Array(buffer, at, s.points * 3);
-    shapes.get(s.name)!.positions = Float32Array.from(raw, v => v * info.tracers.quantum);
+    shapes.get(s.name)!.positions = Float32Array.from(
+      raw,
+      (v) => v * info.tracers.quantum,
+    );
     at += s.points * 6;
   }
   return shapes;
@@ -86,7 +97,9 @@ function readPaths(info: SceneInfo, buffer: ArrayBuffer) {
   const starts = new Uint16Array(buffer, paths * 2, paths);
   const bytes = new Uint8Array(buffer, paths * 4);
   // The texture is filled row by row, so round up to whole rows.
-  const samples = new Int16Array(Math.ceil(n / TEXTURE_WIDTH) * TEXTURE_WIDTH * 4);
+  const samples = new Int16Array(
+    Math.ceil(n / TEXTURE_WIDTH) * TEXTURE_WIDTH * 4,
+  );
   for (let axis = 0; axis < 3; axis++) {
     const low = axis * 2 * n;
     const high = low + n;
@@ -135,7 +148,10 @@ function readField(info: SceneInfo, buffer: ArrayBuffer): Field {
 
 export async function load(): Promise<Bundle> {
   const info = (await (await fetchOk("scene.json")).json()) as SceneInfo;
-  const [shapes, paths] = await Promise.all([unpack("shapes.bin.gz"), unpack("paths.bin.gz")]);
+  const [shapes, paths] = await Promise.all([
+    unpack("shapes.bin.gz"),
+    unpack("paths.bin.gz"),
+  ]);
   return { info, shapes: readShapes(info, shapes), ...readPaths(info, paths) };
 }
 

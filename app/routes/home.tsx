@@ -13,7 +13,15 @@ import {
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
 import { EmailLink } from "../components/EmailLink";
 import { GateLights } from "../components/GateLights";
+import { FIGURE_SIZES, Picture } from "../components/Picture";
 import { RobotSims } from "../components/RobotSims";
+import face from "../images/face.jpg?picture";
+import first from "../images/first.jpg?picture";
+import firstAlumniDark from "../images/first-alumni-dark.png?picture";
+import firstAlumniLight from "../images/first-alumni-light.png?picture";
+import maker from "../images/maker.jpg?picture";
+import motorDriver from "../images/motor-driver.jpg?w=320;480;800&picture";
+import sayHi from "../images/say-hi.jpg?picture";
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({ title: SITE.title, description: SITE.description, path: "/" });
@@ -102,12 +110,12 @@ export default function Home() {
     <main className="page">
       <section id="hero" className="snap hero">
         <div className="hero-inner">
-          <img
+          <Picture
             className="hero-face"
-            src="/photos/face.jpg"
+            src={face}
+            sizes="11rem"
+            priority
             alt="Cameron smiling."
-            width={480}
-            height={480}
           />
           <h1>Cameron Tacklind</h1>
           <p className="tagline">Full-Stack Roboticist</p>
@@ -131,8 +139,9 @@ export default function Home() {
               Building with agents, from software to physical robots.
             </p>
             <p className="section-body">
-              Autonomous and multi-agent workflows across Claude, GPT, and local models —
-              using Claude Code, MCP, and Codex for code, vision, and robot control.
+              Autonomous and multi-agent workflows across Claude, GPT, and local
+              models — using Claude Code, MCP, and Codex for code, vision, and
+              robot control.
             </p>
           </header>
           <ActivityHeatmap />
@@ -150,28 +159,59 @@ export default function Home() {
               Real-time control, from BLDC motors to full-state estimation.
             </p>
             <p className="section-body">
-              Kalman filters, Kane's dynamics, and closed-loop hardware for medical devices,
-              wearables, commercial and personal products, home projects, whimsy, and art.
+              Kalman filters, Kane's dynamics, and closed-loop hardware for
+              medical devices, wearables, commercial and personal products, home
+              projects, whimsy, and art.
             </p>
             <p className="section-body">
-              Much of that work is proprietary or under NDA. A few I can share: these
-              simulations, a{" "}
-              <a href="https://github.com/cinderblock/3-Phase-Driver" target="_blank" rel="noopener noreferrer">BLDC motor driver</a>,
-              signal analyzers for{" "}
-              <a href="https://github.com/cinderblock/saleae-stepper-analyzer" target="_blank" rel="noopener noreferrer">stepper motors</a>{" "}
+              Much of that work is proprietary or under NDA. A few I can share:
+              these simulations, a{" "}
+              <a
+                href="https://github.com/cinderblock/3-Phase-Driver"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BLDC motor driver
+              </a>
+              , signal analyzers for{" "}
+              <a
+                href="https://github.com/cinderblock/saleae-stepper-analyzer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                stepper motors
+              </a>{" "}
               and{" "}
-              <a href="https://github.com/cinderblock/saleae-quadrature-analyzer" target="_blank" rel="noopener noreferrer">encoders</a>,{" "}
-              <a href="https://github.com/TomSawyerLabs/mcu-hil" target="_blank" rel="noopener noreferrer">hardware-in-the-loop test boards</a>,
-              and a{" "}
-              <a href="https://www.npmjs.com/package/react-smoothie" target="_blank" rel="noopener noreferrer">real-time charting library</a>.
+              <a
+                href="https://github.com/cinderblock/saleae-quadrature-analyzer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                encoders
+              </a>
+              ,{" "}
+              <a
+                href="https://github.com/TomSawyerLabs/mcu-hil"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                hardware-in-the-loop test boards
+              </a>
+              , and a{" "}
+              <a
+                href="https://www.npmjs.com/package/react-smoothie"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                real-time charting library
+              </a>
+              .
             </p>
             <figure className="section-inset">
-              <img
-                src="/photos/motor-driver.jpg"
+              <Picture
+                src={motorDriver}
+                sizes="9rem"
                 alt="Round green circuit board marked Last Mile Robotics 3 Phase Motor Driver, mounted on the back of a brushless motor."
-                width={800}
-                height={800}
-                loading="lazy"
               />
               <figcaption>The BLDC driver, mounted on its motor.</figcaption>
             </figure>
@@ -191,11 +231,38 @@ export default function Home() {
             </p>
             <p className="section-body">
               Built with Foldhaus and friends:{" "}
-              <a href="https://www.foldhaus.com/radialumia" target="_blank" rel="noopener noreferrer">RadiaLumia</a>,{" "}
-              <a href="https://www.indiegogo.com/projects/opus-burning-man-2019" target="_blank" rel="noopener noreferrer">OPUS</a>,{" "}
-              <a href="https://www.indiegogo.com/projects/incenter-burning-man-2022" target="_blank" rel="noopener noreferrer">INCENTER</a>,{" "}
-              The Empyrean Gate, and{" "}
-              <a href="https://www.instagram.com/p/DIAP3VMyT63/" target="_blank" rel="noopener noreferrer">Out The Other</a>.
+              <a
+                href="https://www.foldhaus.com/radialumia"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                RadiaLumia
+              </a>
+              ,{" "}
+              <a
+                href="https://www.indiegogo.com/projects/opus-burning-man-2019"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                OPUS
+              </a>
+              ,{" "}
+              <a
+                href="https://www.indiegogo.com/projects/incenter-burning-man-2022"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                INCENTER
+              </a>
+              , The Empyrean Gate, and{" "}
+              <a
+                href="https://www.instagram.com/p/DIAP3VMyT63/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Out The Other
+              </a>
+              .
             </p>
             <a
               className="cta"
@@ -212,10 +279,10 @@ export default function Home() {
       <section id="maker" className="snap section section-photo-left">
         <div className="section-inner">
           <figure className="section-figure">
-            <img
-              src="/photos/maker.jpg"
+            <Picture
+              src={maker}
+              sizes={FIGURE_SIZES}
               alt="Close-up of a red ATmega32U4 microcontroller board hand-wired to a green single-board computer with yellow jumper wires."
-              loading="lazy"
             />
           </figure>
           <div className="section-copy">
@@ -252,10 +319,10 @@ export default function Home() {
       <section id="first" className="snap section section-photo-right">
         <div className="section-inner">
           <figure className="section-figure portrait">
-            <img
-              src="/photos/first.jpg"
+            <Picture
+              src={first}
+              sizes={FIGURE_SIZES}
               alt="Cameron holding the 2023 FIRST Silicon Valley Regional Outstanding Volunteer of the Year trophy, wearing a FIRST Judge shirt and lanyard."
-              loading="lazy"
             />
           </figure>
           <div className="section-copy">
@@ -268,10 +335,15 @@ export default function Home() {
             </p>
             <p className="section-body">
               From a{" "}
-              <a href="https://www.thebluealliance.com/team/8/2006" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.thebluealliance.com/team/8/2006"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 2006 Regional win
               </a>{" "}
-              in high school to judging, inspecting robots, and mentoring local teams.
+              in high school to judging, inspecting robots, and mentoring local
+              teams.
             </p>
             <a
               className="cta"
@@ -279,15 +351,22 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Trophy size={16} aria-hidden="true" />
-              {" "}2023 Volunteer of the Year <ArrowUpRight size={18} aria-hidden="true" />
+              <Trophy size={16} aria-hidden="true" /> 2023 Volunteer of the Year{" "}
+              <ArrowUpRight size={18} aria-hidden="true" />
             </a>
-            <a className="first-alumni" href="https://www.firstinspires.org/" target="_blank" rel="noopener noreferrer">
+            <a
+              className="first-alumni"
+              href="https://www.firstinspires.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {/* FIRST's own artwork. Their alumni policy: keep it unaltered, with clear space around it. */}
-              <picture>
-                <source srcSet="/photos/first-alumni-dark.png" media="(prefers-color-scheme: dark)" />
-                <img src="/photos/first-alumni-light.png" alt="FIRST Alumni" width={500} height={180} loading="lazy" />
-              </picture>
+              <Picture
+                src={firstAlumniLight}
+                dark={firstAlumniDark}
+                alt="FIRST Alumni"
+                sizes="12.5rem"
+              />
             </a>
           </div>
         </div>
@@ -296,17 +375,15 @@ export default function Home() {
       <section id="connect" className="snap section section-connect">
         <div className="section-inner connect-inner">
           <figure className="section-figure portrait">
-            <img
-              src="/photos/say-hi.jpg"
+            <Picture
+              src={sayHi}
+              sizes="(max-width: 800px) 240px, 360px"
               alt="Cameron grinning, with small white flowers tucked into a full beard."
-              loading="lazy"
             />
           </figure>
           <div className="section-copy">
             <h2>Say hi</h2>
-            <p className="section-lede">
-              Building something fun? Let's talk.
-            </p>
+            <p className="section-lede">Building something fun? Let's talk.</p>
             <p className="section-body">
               San Francisco Bay Area native.
               <br />
@@ -319,7 +396,8 @@ export default function Home() {
                 lang="es"
               >
                 Aprendiendo español
-              </a>.
+              </a>
+              .
             </p>
             <EmailLink />
             <nav className="social-links" aria-label="Social links">
@@ -361,7 +439,13 @@ export default function Home() {
                 rel="noopener noreferrer"
                 aria-label="PayPal"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" />
                 </svg>
               </a>
@@ -371,7 +455,13 @@ export default function Home() {
                 rel="noopener noreferrer"
                 aria-label="Venmo"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M3.94 9.04c.18.2.36.36.56.48.28.18.6.28.92.28.52 0 1.04-.22 1.48-.62.36-.32.64-.76.84-1.2.2-.48.32-.96.36-1.44.04-.52-.04-1-.24-1.36a1.52 1.52 0 0 0-1.24-.68c-.48 0-.96.2-1.36.56-.36.32-.64.74-.84 1.2-.2.46-.32.94-.36 1.44-.04.48.02.92.2 1.28zm16.54-7.68C21.44 2.64 22 4.24 22 6.2c0 2.64-1 6.08-2.84 9.24C17.12 18.92 14.56 22 11.92 24H4.6L2 5.12l6.52-.6 1.36 11c1.4-2.44 3.12-6.36 3.12-9.08 0-1.84-.32-3.08-.76-4.04l8.24-1.04z" />
                 </svg>
               </a>

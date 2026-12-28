@@ -8,7 +8,11 @@ import {
   ToggleButtonGroup,
 } from "react-aria-components";
 
-export function PlayButton(props: { what: string; playing: boolean; onChange: (playing: boolean) => void }) {
+export function PlayButton(props: {
+  what: string;
+  playing: boolean;
+  onChange: (playing: boolean) => void;
+}) {
   const Icon = props.playing ? Pause : Play;
   return (
     <Button
@@ -38,7 +42,12 @@ export function Choice<T extends string>(props: {
       onSelectionChange={(keys) => props.onChange([...keys][0] as T)}
     >
       {props.options.map(([id, name, spoken]) => (
-        <ToggleButton key={id} id={id} className="sim-button" aria-label={spoken}>
+        <ToggleButton
+          key={id}
+          id={id}
+          className="sim-button"
+          aria-label={spoken}
+        >
           {name}
         </ToggleButton>
       ))}

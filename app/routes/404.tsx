@@ -5,7 +5,10 @@ import { SITE } from "~/site";
 export const meta: Route.MetaFunction = () => {
   return [
     { title: `Page Not Found - ${SITE.name}` },
-    { name: "description", content: "The page you're looking for doesn't exist." },
+    {
+      name: "description",
+      content: "The page you're looking for doesn't exist.",
+    },
   ];
 };
 

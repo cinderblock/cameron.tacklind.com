@@ -9,11 +9,16 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const T3_DB = process.env.T3_STATE_DB ?? join(homedir(), ".t3", "userdata", "statev2.sqlite");
+const T3_DB =
+  process.env.T3_STATE_DB ??
+  join(homedir(), ".t3", "userdata", "statev2.sqlite");
 
 export type DayCounts = Map<string, number>;
 /** The file each other machine leaves in ACTIVITY_COUNTS_DIR. */
-export type MachineCounts = { generatedAt: string; days: Record<string, number> };
+export type MachineCounts = {
+  generatedAt: string;
+  days: Record<string, number>;
+};
 
 export function toLocalDateKey(d: Date): string {
   const y = d.getFullYear();
@@ -49,6 +54,7 @@ export function readT3(): DayCounts {
   } finally {
     db.close();
   }
-  if (counts.size === 0) throw new Error("T3 Code's database has no Claude prompts");
+  if (counts.size === 0)
+    throw new Error("T3 Code's database has no Claude prompts");
   return counts;
 }

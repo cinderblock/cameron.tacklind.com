@@ -41,9 +41,18 @@ import {
   type Material,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  mergeGeometries,
+  toCreasedNormals,
+} from "three/addons/utils/BufferGeometryUtils.js";
 import { COLOUR_GLSL } from "./colours";
-import { TEXTURE_WIDTH, type Bundle, type Field, type Grid, type Shape } from "./data";
+import {
+  TEXTURE_WIDTH,
+  type Bundle,
+  type Field,
+  type Grid,
+  type Shape,
+} from "./data";
 
 export type Cut = "off" | "top" | "front" | "side";
 export type Face = "speed" | "pressure";
@@ -172,7 +181,8 @@ void main() {
 }`;
 
 /** Spherical angles about the shaft (+z), where three.js measures from +y. */
-const aroundShaft = (v: Vector3) => new Spherical().setFromVector3(new Vector3(v.x, v.z, -v.y));
+const aroundShaft = (v: Vector3) =>
+  new Spherical().setFromVector3(new Vector3(v.x, v.z, -v.y));
 function fromShaft(s: Spherical): Vector3 {
   const v = new Vector3().setFromSpherical(s);
   return new Vector3(v.x, -v.z, v.y);
@@ -185,7 +195,11 @@ function geometryOf(shape: Shape): BufferGeometry {
   return g;
 }
 
-function fieldTexture(grid: Grid, phases: number, data: Uint8Array): Data3DTexture {
+function fieldTexture(
+  grid: Grid,
+  phases: number,
+  data: Uint8Array,
+): Data3DTexture {
   const t = new Data3DTexture(
     data as Uint8Array<ArrayBuffer>,
     grid.size[0],
@@ -219,7 +233,10 @@ function tracerGeometry(bundle: Bundle): InstancedBufferGeometry {
   }
   g.setAttribute("position", new BufferAttribute(new Float32Array(corners), 3));
   g.setIndex(index);
-  g.setAttribute("path", new InstancedBufferAttribute(new Float32Array(perPath), 4));
+  g.setAttribute(
+    "path",
+    new InstancedBufferAttribute(new Float32Array(perPath), 4),
+  );
   g.instanceCount = perPath.length / 4;
   return g;
 }
@@ -282,7 +299,11 @@ export class BlowerScene {
     const flow = mergeGeometries([casing, openings])!;
     flow.computeBoundingBox();
     const { min, max } = flow.boundingBox!;
-    this.ranges = { top: [min.z, max.z], front: [min.y, max.y], side: [min.x, max.x] };
+    this.ranges = {
+      top: [min.z, max.z],
+      front: [min.y, max.y],
+      side: [min.x, max.x],
+    };
     this.middle = min.clone().add(max).divideScalar(2);
     this.scale = min.distanceTo(max) / 100;
     this.tall = max.z - min.z > max.x - min.x;
@@ -317,7 +338,13 @@ export class BlowerScene {
         angle: { value: 0 },
         pitch: { value: MathUtils.degToRad(field.pitchDeg) },
         phases: { value: field.phases },
-        turning: { value: new Vector3(field.turning.r, field.turning.zMin, field.turning.zMax) },
+        turning: {
+          value: new Vector3(
+            field.turning.r,
+            field.turning.zMin,
+            field.turning.zMax,
+          ),
+        },
         face: { value: 0 },
       },
     });
@@ -410,8 +437,10 @@ export class BlowerScene {
 
     this.apply(settings);
     this.resize();
-    this.camera.position.copy(fromShaft(this.viewFrom("angled"))).add(this.aim());
-    this.renderer.setAnimationLoop(now => this.frame(now));
+    this.camera.position
+      .copy(fromShaft(this.viewFrom("angled")))
+      .add(this.aim());
+    this.renderer.setAnimationLoop((now) => this.frame(now));
   }
 
   /** The solid's surfaces (counted into the stencil) and the fill for where the cut runs through it. */
@@ -448,7 +477,7 @@ export class BlowerScene {
     fill.stencilFunc = NotEqualStencilFunc;
     const mesh = new Mesh(new PlaneGeometry(300, 300), fill);
     mesh.renderOrder = order + 1;
-    mesh.onAfterRender = renderer => renderer.clearStencil();
+    mesh.onAfterRender = (renderer) => renderer.clearStencil();
     this.faces.add(mesh);
     this.cutParts.push(mesh);
   }
@@ -463,7 +492,9 @@ export class BlowerScene {
     this.controls.addEventListener("change", () => (this.dirty = true));
     const sized = new ResizeObserver(() => this.resize());
     sized.observe(this.host);
-    const seen = new IntersectionObserver(([entry]) => (this.visible = entry.isIntersecting));
+    const seen = new IntersectionObserver(
+      ([entry]) => (this.visible = entry.isIntersecting),
+    );
     seen.observe(this.host);
     this.cleanup.push(
       () => sized.disconnect(),
@@ -486,8 +517,16 @@ export class BlowerScene {
 
   setField(data: Field): void {
     const { rotor, fixed, phases } = this.bundle.info.field;
-    this.face.uniforms.rotorField.value = fieldTexture(rotor, phases, data.rotor);
-    this.face.uniforms.fixedField.value = fieldTexture(fixed, phases, data.fixed);
+    this.face.uniforms.rotorField.value = fieldTexture(
+      rotor,
+      phases,
+      data.rotor,
+    );
+    this.face.uniforms.fixedField.value = fieldTexture(
+      fixed,
+      phases,
+      data.fixed,
+    );
     this.hasField = true;
     this.apply(this.settings);
   }
@@ -497,14 +536,19 @@ export class BlowerScene {
     const { cut, at, face } = settings;
     const cutting = cut !== "off";
     for (const part of this.cutParts) part.visible = cutting;
-    for (const material of this.clipped) material.clippingPlanes = cutting ? [this.plane] : null;
+    for (const material of this.clipped)
+      material.clippingPlanes = cutting ? [this.plane] : null;
     const tracer = this.tracers.material.uniforms;
     const coloured = cutting && this.hasField;
     if (cutting) {
       const normal = this.plane.normal.copy(NORMALS[cut]);
       const point = NORMALS[cut]
         .clone()
-        .set(cut === "side" ? at : 0, cut === "front" ? at : 0, cut === "top" ? at : 0);
+        .set(
+          cut === "side" ? at : 0,
+          cut === "front" ? at : 0,
+          cut === "top" ? at : 0,
+        );
       this.plane.constant = -normal.dot(point);
       this.faces.position.copy(point);
       this.faces.lookAt(point.clone().add(normal));
@@ -523,7 +567,9 @@ export class BlowerScene {
   }
 
   private viewFrom(view: View): Spherical {
-    const offset = this.tall ? new Vector3(-62, -98, 62) : new Vector3(-40, -63, 108);
+    const offset = this.tall
+      ? new Vector3(-62, -98, 62)
+      : new Vector3(-40, -63, 108);
     if (view === "cut" && this.settings.cut !== "off") {
       const outward = NORMALS[this.settings.cut].clone().multiplyScalar(-120);
       // Slightly off square on, so depth still shows.
@@ -539,13 +585,16 @@ export class BlowerScene {
           .multiplyScalar(0.78);
     }
     offset.multiplyScalar(this.scale);
-    if (this.camera.aspect < 1.25) offset.multiplyScalar(1.25 / this.camera.aspect);
+    if (this.camera.aspect < 1.25)
+      offset.multiplyScalar(1.25 / this.camera.aspect);
     return aroundShaft(offset);
   }
 
   look(view: View): void {
     const to = this.viewFrom(view);
-    const from = aroundShaft(this.camera.position.clone().sub(this.controls.target));
+    const from = aroundShaft(
+      this.camera.position.clone().sub(this.controls.target),
+    );
     while (to.theta - from.theta > Math.PI) to.theta -= 2 * Math.PI;
     while (to.theta - from.theta < -Math.PI) to.theta += 2 * Math.PI;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -577,7 +626,8 @@ export class BlowerScene {
     }
     this.controls.update();
     if (this.settings.playing) {
-      this.clock = (this.clock + seconds * RATE) % this.bundle.info.tracers.loopFrames;
+      this.clock =
+        (this.clock + seconds * RATE) % this.bundle.info.tracers.loopFrames;
       this.dirty = true;
     }
     if (!this.dirty) return;
@@ -591,7 +641,7 @@ export class BlowerScene {
 
   dispose(): void {
     this.renderer.setAnimationLoop(null);
-    this.cleanup.forEach(run => run());
+    this.cleanup.forEach((run) => run());
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

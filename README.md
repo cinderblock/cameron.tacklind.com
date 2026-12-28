@@ -13,8 +13,8 @@ bun run dev
 
 | Script              | What it does                                                          |
 | ------------------- | --------------------------------------------------------------------- |
-| `bun run dev`       | Dev server on port 5173 (add `?light` to force light mode)            |
-| `bun run build`     | Static build to `build/client`, then checks the 404 page              |
+| `bun run dev`       | Dev server on port 5273 (add `?light` to force light mode)            |
+| `bun run build`     | Static build to `build/client`, then checks the 404 and images        |
 | `bun run preview`   | Serves the build the way Cloudflare will (`wrangler dev`)             |
 | `bun run test`      | Playwright tests (starts the dev server)                              |
 | `bun run typecheck` | Route type generation, then `tsc`                                     |
@@ -33,20 +33,17 @@ after editing either, run `bun run icons` and commit the PNGs it writes.
 ## Deployment
 
 The site is a Cloudflare Worker with static assets only (`wrangler.jsonc`, no
-Worker script), deployed by **Workers Builds** from git:
-
-| Setting                              | Value                           |
-| ------------------------------------ | ------------------------------- |
-| Build command                        | `bun run build`                 |
-| Deploy command                       | `bunx wrangler deploy`          |
-| Non-production branch deploy command | `bunx wrangler versions upload` |
-| Production branch                    | `master`                        |
-
-Every non-production branch gets its own `*.workers.dev` preview URL.
+Worker script). **Workers Builds** deploys every push to `master`, and gives
+every other branch its own `*.workers.dev` preview URL. Its settings are
+managed in the ops repo, under `builds:` for this Worker.
 
 - Unknown paths get `build/client/404.html` with a real 404
   (`not_found_handling: "404-page"`); `bun run build` fails if that page is
   missing or wrong (`scripts/check-build.ts`).
+- `public/_headers` sets the security headers.
+- Photos live in `app/images/` and are imported with `?picture`; the build makes
+  AVIF, WebP, and fallback files at several widths, and fails if a page shows a
+  photo any other way.
 - `/about/` would redirect to `/about` (`html_handling: "drop-trailing-slash"`).
 - The domain, the Worker's existence and its custom-domain binding are managed
   in the [ops repo](https://github.com/cinderblock/ops)

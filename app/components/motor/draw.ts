@@ -1,4 +1,11 @@
-import { COILS, MAGNET_OFFSET, MAX_CURRENT, POLE_PAIRS, TEETH, type Motor } from "./motor";
+import {
+  COILS,
+  MAGNET_OFFSET,
+  MAX_CURRENT,
+  POLE_PAIRS,
+  TEETH,
+  type Motor,
+} from "./motor";
 
 const TAU = 2 * Math.PI;
 const PHASES = ["#f0913a", "#35c2a8", "#b98cf5"];
@@ -12,13 +19,22 @@ export const FIELD_COLOR = "#ffe066";
 export const SAMPLES = 175;
 
 const rgb = (c: number[]) => `rgb(${c.map(Math.round).join()})`;
-const blend = (from: number[], to: number[], amount: number) => from.map((f, n) => f + (to[n] - f) * amount);
+const blend = (from: number[], to: number[], amount: number) =>
+  from.map((f, n) => f + (to[n] - f) * amount);
 
 /** Where the motor sits in a stage `h` tall, in CSS pixels. */
-export const motorPlace = (h: number) => ({ x: h * 0.49, y: h * 0.5, r: h * 0.46 });
+export const motorPlace = (h: number) => ({
+  x: h * 0.49,
+  y: h * 0.5,
+  r: h * 0.46,
+});
 
 /** The motor seen end on: coils stay still in the middle, and the ring of magnets turns around them. */
-function drawMotor(c: CanvasRenderingContext2D, motor: Motor, grip: number | null) {
+function drawMotor(
+  c: CanvasRenderingContext2D,
+  motor: Motor,
+  grip: number | null,
+) {
   const phases = motor.phases;
 
   c.fillStyle = rgb(STEEL);
@@ -39,7 +55,13 @@ function drawMotor(c: CanvasRenderingContext2D, motor: Motor, grip: number | nul
   // A mark on the outside makes slow turning easy to see.
   c.fillStyle = MAGNETS_COLOR;
   c.beginPath();
-  c.arc(0.96 * Math.cos(motor.angle), 0.96 * Math.sin(motor.angle), 0.026, 0, TAU);
+  c.arc(
+    0.96 * Math.cos(motor.angle),
+    0.96 * Math.sin(motor.angle),
+    0.026,
+    0,
+    TAU,
+  );
   c.fill();
 
   c.fillStyle = rgb(STEEL);
@@ -55,7 +77,9 @@ function drawMotor(c: CanvasRenderingContext2D, motor: Motor, grip: number | nul
     c.fillStyle = rgb(STEEL);
     c.fillRect(0.28, -0.045, 0.45, 0.09);
     // The tooth takes on the color of the pole its coil makes it.
-    c.fillStyle = rgb(blend(STEEL, current > 0 ? NORTH : SOUTH, Math.sqrt(strength)));
+    c.fillStyle = rgb(
+      blend(STEEL, current > 0 ? NORTH : SOUTH, Math.sqrt(strength)),
+    );
     c.beginPath();
     c.arc(0, 0, 0.785, -0.21, 0.21);
     c.arc(0, 0, 0.71, 0.21, -0.21, true);
@@ -80,7 +104,12 @@ function drawMotor(c: CanvasRenderingContext2D, motor: Motor, grip: number | nul
   c.stroke();
 }
 
-function arrow(c: CanvasRenderingContext2D, angle: number, length: number, color: string) {
+function arrow(
+  c: CanvasRenderingContext2D,
+  angle: number,
+  length: number,
+  color: string,
+) {
   c.save();
   c.rotate(angle);
   c.strokeStyle = c.fillStyle = color;
@@ -112,11 +141,21 @@ function drawDial(c: CanvasRenderingContext2D, motor: Motor) {
   arrow(c, TAU / 4, 0.9, MAGNETS_COLOR);
   const strength = Math.min(1, motor.current / MAX_CURRENT);
   if (strength > 0.01)
-    arrow(c, TAU / 4 + motor.fieldAngle - motor.magnetAngle, 0.35 + 0.55 * Math.sqrt(strength), FIELD_COLOR);
+    arrow(
+      c,
+      TAU / 4 + motor.fieldAngle - motor.magnetAngle,
+      0.35 + 0.55 * Math.sqrt(strength),
+      FIELD_COLOR,
+    );
 }
 
 /** The three currents over the last moments. */
-function drawTraces(c: CanvasRenderingContext2D, history: number[][], w: number, h: number) {
+function drawTraces(
+  c: CanvasRenderingContext2D,
+  history: number[][],
+  w: number,
+  h: number,
+) {
   c.strokeStyle = "#3a4452";
   c.lineWidth = 1;
   c.beginPath();

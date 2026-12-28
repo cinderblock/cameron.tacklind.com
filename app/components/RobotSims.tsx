@@ -11,7 +11,13 @@ type Id = keyof typeof PLAYERS;
 const IDS = Object.keys(PLAYERS) as Id[];
 
 /** A simulation that loads the first time it is chosen, then stays, to be found as it was left. */
-function Loaded({ id, onHint }: { id: Id; onHint: (id: Id, hint: string) => void }) {
+function Loaded({
+  id,
+  onHint,
+}: {
+  id: Id;
+  onHint: (id: Id, hint: string) => void;
+}) {
   const [Player, setPlayer] = useState<Player | null>(null);
   const [failed, setFailed] = useState(false);
   const hint = useCallback((text: string) => onHint(id, text), [id, onHint]);
@@ -43,7 +49,10 @@ export function RobotSims() {
   const [view, setView] = useState<"airflow" | Id>("airflow");
   const [opened, setOpened] = useState<Id[]>([]);
   const [hints, setHints] = useState<Partial<Record<Id, string>>>({});
-  const onHint = useCallback((id: Id, hint: string) => setHints((h) => ({ ...h, [id]: hint })), []);
+  const onHint = useCallback(
+    (id: Id, hint: string) => setHints((h) => ({ ...h, [id]: hint })),
+    [],
+  );
 
   const choice = (id: typeof view, name: string) => (
     <button
@@ -53,7 +62,8 @@ export function RobotSims() {
       aria-pressed={view === id}
       onClick={() => {
         setView(id);
-        if (id !== "airflow" && !opened.includes(id)) setOpened([...opened, id]);
+        if (id !== "airflow" && !opened.includes(id))
+          setOpened([...opened, id]);
       }}
     >
       {name}
@@ -63,11 +73,19 @@ export function RobotSims() {
   return (
     <>
       <div className="sim-picker">
-        <div className="sim-choice compact" role="group" aria-label="Simulation">
+        <div
+          className="sim-choice compact"
+          role="group"
+          aria-label="Simulation"
+        >
           {choice("airflow", "Airflow")}
           {IDS.map((id) => choice(id, PLAYERS[id].name))}
         </div>
-        <p className="sim-hint">{view === "airflow" ? "Air through a spinning blower." : (hints[view] ?? "\u00a0")}</p>
+        <p className="sim-hint">
+          {view === "airflow"
+            ? "Air through a spinning blower."
+            : (hints[view] ?? "\u00a0")}
+        </p>
       </div>
       {/* None of them draws while hidden. */}
       <div hidden={view !== "airflow"}>

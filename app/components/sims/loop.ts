@@ -77,4 +77,5 @@ export function animate(
   };
 }
 
-export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const prefersStill = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;

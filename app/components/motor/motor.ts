@@ -38,7 +38,8 @@ const turn = ([x, y]: number[], angle: number) => {
   const s = Math.sin(angle);
   return [x * c - y * s, x * s + y * c];
 };
-const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x));
+const clamp = (x: number, limit: number) =>
+  Math.min(limit, Math.max(-limit, x));
 
 /** Each tooth's place in the electrical turn, set so phase A's coils straddle zero. */
 const toothAngle = (k: number) => (k * TAU * POLE_PAIRS) / TEETH - TAU / 24;
@@ -48,7 +49,10 @@ export const MAGNET_OFFSET = TAU / 24 / POLE_PAIRS;
 /** Which phase each tooth's coil belongs to, and which way it is wound. */
 export const COILS = Array.from({ length: TEETH }, (_, k) => {
   const pulls = PHASE_AXES.map((axis) => Math.cos(toothAngle(k) - axis));
-  const phase = pulls.reduce((best, pull, i) => (Math.abs(pull) > Math.abs(pulls[best]) ? i : best), 0);
+  const phase = pulls.reduce(
+    (best, pull, i) => (Math.abs(pull) > Math.abs(pulls[best]) ? i : best),
+    0,
+  );
   return { phase, turns: Math.sign(pulls[phase]) };
 });
 
@@ -88,7 +92,9 @@ export class Motor {
   }
 
   get phases() {
-    return PHASE_AXES.map((axis) => this.i[0] * Math.cos(axis) + this.i[1] * Math.sin(axis));
+    return PHASE_AXES.map(
+      (axis) => this.i[0] * Math.cos(axis) + this.i[1] * Math.sin(axis),
+    );
   }
 
   setMode(mode: Mode) {
@@ -125,7 +131,8 @@ export class Motor {
       const asked = SPEED_P * error + this.integral;
       const strength = clamp(asked, MAX_CURRENT);
       // Don't add up error the motor has no current left to correct.
-      if (asked === strength || Math.sign(asked) !== Math.sign(error)) this.integral += SPEED_I * error * dt;
+      if (asked === strength || Math.sign(asked) !== Math.sign(error))
+        this.integral += SPEED_I * error * dt;
       if (this.mode === "foc") {
         // The rotor's own frame: nothing along the magnets (d), all of it across them (q), where it makes torque.
         frame = magnets;
@@ -142,20 +149,33 @@ export class Motor {
     const measured = turn(this.i, -frame);
     const errors = wanted.map((w, n) => w - measured[n]);
     const asked = errors.map((e, n) => CURRENT_P * e + this.settled[n]);
-    const scale = Math.min(1, BUS / Math.sqrt(3) / Math.hypot(asked[0], asked[1]));
-    if (scale === 1) this.settled = this.settled.map((s, n) => s + CURRENT_I * errors[n] * dt);
+    const scale = Math.min(
+      1,
+      BUS / Math.sqrt(3) / Math.hypot(asked[0], asked[1]),
+    );
+    if (scale === 1)
+      this.settled = this.settled.map((s, n) => s + CURRENT_I * errors[n] * dt);
     const volts = turn([asked[0] * scale, asked[1] * scale], frame);
 
     // The motor: resistance, inductance, and the spinning magnets decide what current flows.
     const spin = FLUX * POLE_PAIRS * this.speed;
     const back = [-spin * Math.sin(magnets), spin * Math.cos(magnets)];
-    this.i = this.i.map((i, n) => i + ((volts[n] - RESISTANCE * i - back[n]) / INDUCTANCE) * dt);
+    this.i = this.i.map(
+      (i, n) => i + ((volts[n] - RESISTANCE * i - back[n]) / INDUCTANCE) * dt,
+    );
 
-    this.torque = 1.5 * POLE_PAIRS * FLUX * (this.i[1] * Math.cos(magnets) - this.i[0] * Math.sin(magnets));
+    this.torque =
+      1.5 *
+      POLE_PAIRS *
+      FLUX *
+      (this.i[1] * Math.cos(magnets) - this.i[0] * Math.sin(magnets));
     let outside = -DRAG * this.speed;
     if (this.loaded) outside -= LOAD * Math.tanh(this.speed / 0.05);
     if (this.hand !== null)
-      outside += clamp(HAND.spring * (this.hand - this.angle) - HAND.damping * this.speed, HAND.limit);
+      outside += clamp(
+        HAND.spring * (this.hand - this.angle) - HAND.damping * this.speed,
+        HAND.limit,
+      );
     this.speed += ((this.torque + outside) / INERTIA) * dt;
     this.angle += this.speed * dt;
   }

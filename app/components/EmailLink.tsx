@@ -31,7 +31,11 @@ export function EmailLink() {
         {EMAIL}
       </a>
       <button type="button" aria-label="Copy email address" onClick={copy}>
-        {status === "Copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+        {status === "Copied" ? (
+          <Check size={18} aria-hidden="true" />
+        ) : (
+          <Copy size={18} aria-hidden="true" />
+        )}
       </button>
       <span className="email-status" role="status">
         {status}

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Sparkles } from "lucide-react";
+import artist from "../images/artist.jpg?picture";
+import { FIGURE_SIZES, Picture } from "./Picture";
 import "./blower/player.css";
 
 const GatePlayer = lazy(() => import("./gate/GatePlayer"));
@@ -14,10 +16,10 @@ export function GateLights() {
   const photo = (
     <>
       <div className="sim-stage">
-        <img
-          src="/photos/artist.jpg"
+        <Picture
+          src={artist}
+          sizes={FIGURE_SIZES}
           alt="The Empyrean Gate circular LED canopy art installation glowing cyan and blue at night."
-          loading="lazy"
         />
       </div>
       <div className="sim-controls gate-controls">
@@ -32,7 +34,8 @@ export function GateLights() {
             setLive(true);
           }}
         >
-          <Sparkles size={18} aria-hidden="true" /> {live ? "Loading the lights…" : "Play with the lights"}
+          <Sparkles size={18} aria-hidden="true" />{" "}
+          {live ? "Loading the lights…" : "Play with the lights"}
         </button>
       </div>
     </>
@@ -41,10 +44,13 @@ export function GateLights() {
   if (!live) return photo;
   return (
     <Suspense fallback={photo}>
-      <GatePlayer takeFocus={byKeyboard} onClose={() => {
+      <GatePlayer
+        takeFocus={byKeyboard}
+        onClose={() => {
           setClosed(true);
           setLive(false);
-        }} />
+        }}
+      />
     </Suspense>
   );
 }

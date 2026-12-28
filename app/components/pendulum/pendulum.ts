@@ -29,7 +29,8 @@ const FOLLOW = 2.2;
 
 const STEP = 1e-3;
 const CONTROL_STEPS = 5;
-const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x));
+const clamp = (x: number, limit: number) =>
+  Math.min(limit, Math.max(-limit, x));
 const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 export class Pendulum {
@@ -78,7 +79,10 @@ export class Pendulum {
     for (let j = 1; j <= this.links; j++) {
       M[0][j] = M[j][0] = this.carried(j) * this.length * Math.cos(at[j]);
       for (let k = 1; k <= this.links; k++)
-        M[j][k] = this.carried(Math.max(j, k)) * this.length ** 2 * Math.cos(at[j] - at[k]);
+        M[j][k] =
+          this.carried(Math.max(j, k)) *
+          this.length ** 2 *
+          Math.cos(at[j] - at[k]);
     }
     return M;
   }
@@ -96,7 +100,8 @@ export class Pendulum {
     const upright = new Array<number>(n).fill(0);
     // Speeding up from each position error, then from each speed, then from the motor's push.
     const pushes = zeros(n, 2 * n + 1);
-    for (let j = 1; j < n; j++) pushes[j][j] = this.carried(j) * GRAVITY * this.length;
+    for (let j = 1; j < n; j++)
+      pushes[j][j] = this.carried(j) * GRAVITY * this.length;
     pushes[0][n] = -CART_DRAG;
     for (let k = 1; k < n; k++) {
       const moving = upright.map((_, i) => Number(i === k));
@@ -105,11 +110,21 @@ export class Pendulum {
     pushes[0][2 * n] = 1;
     const speedUp = solve(this.mass(upright), pushes);
     const a = [
-      ...upright.map((_, r) => new Array<number>(2 * n).fill(0).map((_, c) => Number(c === n + r))),
+      ...upright.map((_, r) =>
+        new Array<number>(2 * n).fill(0).map((_, c) => Number(c === n + r)),
+      ),
       ...speedUp.map((row) => row.slice(0, 2 * n)),
     ];
-    const b = [...upright.map(() => [0]), ...speedUp.map((row) => [row[2 * n]])];
-    const cost = [40, ...new Array<number>(this.links).fill(100), 4, ...new Array<number>(this.links).fill(1)];
+    const b = [
+      ...upright.map(() => [0]),
+      ...speedUp.map((row) => [row[2 * n]]),
+    ];
+    const cost = [
+      40,
+      ...new Array<number>(this.links).fill(100),
+      4,
+      ...new Array<number>(this.links).fill(1),
+    ];
     return lqr(a, b, cost, 0.05, STEP * CONTROL_STEPS);
   }
 
@@ -118,7 +133,10 @@ export class Pendulum {
     const points = [{ x: at[0], y: 0 }];
     for (let j = 1; j <= this.links; j++) {
       const { x, y } = points[j - 1];
-      points.push({ x: x + this.length * Math.sin(at[j]), y: y + this.length * Math.cos(at[j]) });
+      points.push({
+        x: x + this.length * Math.sin(at[j]),
+        y: y + this.length * Math.cos(at[j]),
+      });
     }
     return points;
   }
@@ -131,7 +149,9 @@ export class Pendulum {
     if (this.state === "lifting") return;
     if (this.sincePush > PUSH_REST) this.side *= -1;
     this.sincePush = 0;
-    this.rate = this.rate.map((r, k) => (k ? r + (this.side * speed) / HEIGHT : r));
+    this.rate = this.rate.map((r, k) =>
+      k ? r + (this.side * speed) / HEIGHT : r,
+    );
   }
 
   advance(seconds: number) {
@@ -151,7 +171,11 @@ export class Pendulum {
       forces[0] += load * Math.sin(at[j]) * rate[j] ** 2;
       forces[j] += load * GRAVITY * Math.sin(at[j]) + this.rub(rate, j);
       for (let k = 1; k <= this.links; k++)
-        forces[j] -= this.carried(Math.max(j, k)) * length ** 2 * Math.sin(at[j] - at[k]) * rate[k] ** 2;
+        forces[j] -=
+          this.carried(Math.max(j, k)) *
+          length ** 2 *
+          Math.sin(at[j] - at[k]) *
+          rate[k] ** 2;
     }
     if (this.hand) {
       const { on, x, y } = this.hand;
@@ -162,16 +186,22 @@ export class Pendulum {
         vx += length * Math.cos(at[j]) * rate[j];
         vy -= length * Math.sin(at[j]) * rate[j];
       }
-      const far = (Math.hypot(x - held.x, y - held.y) - HAND.gentle) / (HAND.yank - HAND.gentle);
-      const effort = this.state === "balancing" ? Math.min(1, Math.max(0, far)) : 1;
-      const limit = GENTLE[this.links - 1] + (HAND.limit - GENTLE[this.links - 1]) * effort ** 2;
+      const far =
+        (Math.hypot(x - held.x, y - held.y) - HAND.gentle) /
+        (HAND.yank - HAND.gentle);
+      const effort =
+        this.state === "balancing" ? Math.min(1, Math.max(0, far)) : 1;
+      const limit =
+        GENTLE[this.links - 1] +
+        (HAND.limit - GENTLE[this.links - 1]) * effort ** 2;
       let fx = HAND.spring * (x - held.x) - HAND.damping * vx;
       let fy = HAND.spring * (y - held.y) - HAND.damping * vy;
       const most = Math.min(1, limit / Math.hypot(fx, fy));
       fx *= most;
       fy *= most;
       forces[0] += fx;
-      for (let j = 1; j <= on; j++) forces[j] += length * (fx * Math.cos(at[j]) - fy * Math.sin(at[j]));
+      for (let j = 1; j <= on; j++)
+        forces[j] += length * (fx * Math.cos(at[j]) - fy * Math.sin(at[j]));
     }
     return solve(
       this.mass(at),
@@ -188,7 +218,10 @@ export class Pendulum {
     const error = [...this.at, ...this.rate];
     error[0] -= this.lead[0];
     error[n] -= this.lead[1];
-    this.force = clamp(-error.reduce((sum, e, k) => sum + e * this.gains[k], 0), MOST_FORCE);
+    this.force = clamp(
+      -error.reduce((sum, e, k) => sum + e * this.gains[k], 0),
+      MOST_FORCE,
+    );
   }
 
   private step() {
@@ -199,11 +232,15 @@ export class Pendulum {
       return;
     }
     const [x, v] = this.lead;
-    this.lead = [x + v * STEP, v + (FOLLOW ** 2 * (this.target - x) - 2 * FOLLOW * v) * STEP];
+    this.lead = [
+      x + v * STEP,
+      v + (FOLLOW ** 2 * (this.target - x) - 2 * FOLLOW * v) * STEP,
+    ];
     if (this.steps++ % CONTROL_STEPS === 0) this.control();
 
     // Runge-Kutta, because loose poles are chaotic and simpler methods add energy.
-    const move = (from: number[], by: number[], dt: number) => from.map((f, k) => f + by[k] * dt);
+    const move = (from: number[], by: number[], dt: number) =>
+      from.map((f, k) => f + by[k] * dt);
     const v1 = this.rate;
     const a1 = this.accelerations(this.at, v1);
     const v2 = move(this.rate, a1, STEP / 2);
@@ -212,8 +249,12 @@ export class Pendulum {
     const a3 = this.accelerations(move(this.at, v2, STEP / 2), v3);
     const v4 = move(this.rate, a3, STEP);
     const a4 = this.accelerations(move(this.at, v3, STEP), v4);
-    this.at = this.at.map((q, k) => q + ((v1[k] + 2 * v2[k] + 2 * v3[k] + v4[k]) * STEP) / 6);
-    this.rate = this.rate.map((r, k) => r + ((a1[k] + 2 * a2[k] + 2 * a3[k] + a4[k]) * STEP) / 6);
+    this.at = this.at.map(
+      (q, k) => q + ((v1[k] + 2 * v2[k] + 2 * v3[k] + v4[k]) * STEP) / 6,
+    );
+    this.rate = this.rate.map(
+      (r, k) => r + ((a1[k] + 2 * a2[k] + 2 * a3[k] + a4[k]) * STEP) / 6,
+    );
 
     // The ends of the track stop the cart.
     if (Math.abs(this.at[0]) > TRACK) {
@@ -221,7 +262,11 @@ export class Pendulum {
       if (this.at[0] * this.rate[0] > 0) this.rate[0] = 0;
     }
 
-    if (this.state === "balancing" && this.at.slice(1).some((a) => Math.abs(a) > LOST)) this.enter("fallen");
+    if (
+      this.state === "balancing" &&
+      this.at.slice(1).some((a) => Math.abs(a) > LOST)
+    )
+      this.enter("fallen");
     if (this.state === "fallen") {
       // Wait for a hand to let go.
       if (this.hand) this.since = 0;

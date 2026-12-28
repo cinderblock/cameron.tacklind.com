@@ -1,6 +1,19 @@
 import activity from "../data/claude-activity.json";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 type Cell = { date: string; count: number; future?: boolean };
 
@@ -20,12 +33,20 @@ const TIME_ZONE = "America/Los_Angeles";
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, (m ?? 1) - 1, d);
-  return date.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString(LOCALE, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 function formatMonth(iso: string): string {
   const [y, m] = iso.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, 1).toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
+  return new Date(y, (m ?? 1) - 1, 1).toLocaleDateString(LOCALE, {
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export function ActivityHeatmap() {
@@ -49,11 +70,16 @@ export function ActivityHeatmap() {
     : "recently";
 
   return (
-    <div className="heatmap" aria-label="Weekly Claude prompt activity, last 53 weeks">
+    <div
+      className="heatmap"
+      aria-label="Weekly Claude prompt activity, last 53 weeks"
+    >
       <div className="heatmap-chart">
         <div className="heatmap-months" aria-hidden="true">
           {monthLabels.map((label, i) => (
-            <span key={i} className="heatmap-month">{label}</span>
+            <span key={i} className="heatmap-month">
+              {label}
+            </span>
           ))}
         </div>
         <div className="heatmap-body">
@@ -74,12 +100,16 @@ export function ActivityHeatmap() {
                     key={cell.date}
                     role="gridcell"
                     className={`heatmap-cell lvl-${level(cell.count, max)}${cell.future ? " future" : ""}`}
-                    title={cell.future
-                      ? formatDate(cell.date)
-                      : `${cell.count} prompt${cell.count === 1 ? "" : "s"} on ${formatDate(cell.date)}`}
-                    aria-label={cell.future
-                      ? `${formatDate(cell.date)} — future`
-                      : `${cell.count} prompts on ${formatDate(cell.date)}`}
+                    title={
+                      cell.future
+                        ? formatDate(cell.date)
+                        : `${cell.count} prompt${cell.count === 1 ? "" : "s"} on ${formatDate(cell.date)}`
+                    }
+                    aria-label={
+                      cell.future
+                        ? `${formatDate(cell.date)} — future`
+                        : `${cell.count} prompts on ${formatDate(cell.date)}`
+                    }
                   />
                 ))}
               </div>
@@ -116,13 +146,18 @@ export function ActivityHeatmap() {
         <span className="heatmap-cell lvl-4" aria-hidden="true" />
         <span className="heatmap-legend-label">More</span>
         <span className="heatmap-generated" title={generated.toISOString()}>
-          Updated {generated.toLocaleDateString(LOCALE, { month: "short", day: "numeric", timeZone: TIME_ZONE })}
+          Updated{" "}
+          {generated.toLocaleDateString(LOCALE, {
+            month: "short",
+            day: "numeric",
+            timeZone: TIME_ZONE,
+          })}
         </span>
       </div>
 
       <p className="heatmap-note">
-        Logs only go back to {loggedSince}; I went all in on Cursor in February 2025 and haven't
-        really looked at code myself since late 2025.
+        Logs only go back to {loggedSince}; I went all in on Cursor in February
+        2025 and haven't really looked at code myself since late 2025.
       </p>
     </div>
   );
