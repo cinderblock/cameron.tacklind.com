@@ -12,7 +12,7 @@ import {
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
 import { EmailLink } from "../components/EmailLink";
 import { GateLights } from "../components/GateLights";
-import { BlowerSim } from "../components/BlowerSim";
+import { RobotSims } from "../components/RobotSims";
 
 export const meta: MetaFunction = () => {
   const description =
@@ -155,7 +155,7 @@ export default function Home() {
       <section id="roboticist" className="snap section section-photo-left">
         <div className="section-inner">
           <figure className="section-figure sim">
-            <BlowerSim />
+            <RobotSims />
           </figure>
           <div className="section-copy">
             <h2>Roboticist</h2>
@@ -167,8 +167,8 @@ export default function Home() {
               wearables, commercial and personal products, home projects, whimsy, and art.
             </p>
             <p className="section-body">
-              Much of that work is proprietary or under NDA. A few I can share: this airflow
-              simulation, a{" "}
+              Much of that work is proprietary or under NDA. A few I can share: these
+              simulations, a{" "}
               <a href="https://github.com/cinderblock/3-Phase-Driver" target="_blank" rel="noopener noreferrer">BLDC motor driver</a>,
               signal analyzers for{" "}
               <a href="https://github.com/cinderblock/saleae-stepper-analyzer" target="_blank" rel="noopener noreferrer">stepper motors</a>{" "}

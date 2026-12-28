@@ -227,6 +227,55 @@ test.describe("Blower simulation", () => {
   });
 });
 
+test.describe("Motor simulation", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator("#roboticist").scrollIntoViewIfNeeded();
+  });
+
+  test("holds its speed under load, except in open loop", async ({ page }) => {
+    const sim = page.locator("#roboticist");
+    await sim.getByRole("button", { name: "Motor", exact: true }).click();
+    const speed = async () => Number(await sim.locator(".motor-numbers b").first().textContent());
+    const current = async () => Number(await sim.locator(".motor-numbers b").last().textContent());
+    await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
+    expect(await current()).toBeLessThan(1);
+
+    await sim.getByRole("button", { name: "Add load" }).click();
+    await expect.poll(current, { timeout: 15_000 }).toBeGreaterThan(2);
+    await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
+    await sim.getByRole("radio", { name: "Six-step" }).click();
+    await expect(sim.getByText("Switches in six steps")).toBeVisible();
+    await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(43);
+    await sim.getByRole("radio", { name: "Open loop" }).click();
+    await expect.poll(speed, { timeout: 15_000 }).toBeLessThan(10);
+  });
+
+  test("stops while held, and carries on when let go", async ({ page }) => {
+    const sim = page.locator("#roboticist");
+    await sim.getByRole("button", { name: "Motor", exact: true }).click();
+    const speed = async () => Number(await sim.locator(".motor-numbers b").first().textContent());
+    await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
+    const box = (await sim.locator(".motor-view").boundingBox())!;
+    await page.mouse.move(box.x + box.height * 0.85, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect.poll(speed, { timeout: 15_000 }).toBe(0);
+    await page.mouse.up();
+    await expect.poll(speed, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
+  });
+
+  test("starts paused with reduced motion, and keeps the airflow loaded", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const sim = page.locator("#roboticist");
+    await expect(sim.locator("canvas")).toBeVisible({ timeout: 20_000 });
+    await sim.getByRole("button", { name: "Motor", exact: true }).click();
+    await expect(sim.getByRole("button", { name: "Play motor" })).toBeVisible();
+    await sim.getByRole("button", { name: "Airflow" }).click();
+    await expect(sim.locator("canvas")).toHaveCount(1);
+    await expect(sim.locator("canvas")).toBeVisible();
+  });
+});
+
 test.describe("Accessibility", () => {
   test("social links navigation has proper aria-label", async ({ page }) => {
     await page.goto("/");
