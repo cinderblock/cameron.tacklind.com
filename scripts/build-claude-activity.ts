@@ -1,27 +1,24 @@
 #!/usr/bin/env bun
 /// <reference types="bun" />
 /**
- * Emits app/data/claude-activity.json: a GitHub-style 53-week grid of
+ * Refreshes app/data/claude-activity.json: a GitHub-style 53-week grid of
  * Claude prompts Cameron typed, per local day.
  *
- * Primary source is T3 Code's database (complete since T3 adoption).
- * Days before T3's first record fall back to ~/.claude transcripts and
- * history.jsonl. Sources are never summed: T3 sessions also write
- * transcripts, so adding them would double-count.
+ * Counts come from T3 Code's database. Each day keeps the higher of that and
+ * the count already in the file, so days from before T3 Code, and prompts in
+ * threads deleted since, stay counted.
  *
- * Runs locally; Cloudflare Pages builds use the committed JSON.
+ * Runs locally, daily through scripts/publish-claude-activity.ts. Site builds
+ * use the committed JSON.
  */
 
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
-const CLAUDE_DIR = join(homedir(), ".claude");
-const PROJECTS_DIR = join(CLAUDE_DIR, "projects");
-const HISTORY_FILE = join(CLAUDE_DIR, "history.jsonl");
 const T3_DB = process.env.T3_STATE_DB ?? join(homedir(), ".t3", "userdata", "statev2.sqlite");
-const OUTPUT = join(process.cwd(), "app", "data", "claude-activity.json");
+const OUTPUT = join(import.meta.dir, "..", "app", "data", "claude-activity.json");
 const WEEKS = 53;
 
 type Cell = { date: string; count: number; future?: boolean };
@@ -43,7 +40,7 @@ function bump(map: DayCounts, d: Date): void {
 // Prompts typed by the user (not agent-created) in Claude-provider threads.
 function readT3(): DayCounts {
   const counts: DayCounts = new Map();
-  if (!existsSync(T3_DB)) return counts;
+  if (!existsSync(T3_DB)) throw new Error(`No T3 Code database at ${T3_DB}`);
   const db = new Database(T3_DB, { readonly: true });
   try {
     const rows = db
@@ -64,90 +61,25 @@ function readT3(): DayCounts {
   return counts;
 }
 
-function* walkJsonl(dir: string): Generator<string> {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return;
-  }
-  for (const entry of entries) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) yield* walkJsonl(full);
-    else if (entry.isFile() && entry.name.endsWith(".jsonl")) yield full;
-  }
-}
+type Activity = { today: string; firstDate: string; cells: Cell[] };
 
-// Top-level user turns with real text, excluding sidechains and tool results.
-function transcriptPromptTime(line: string): Date | null {
-  if (!line.trim()) return null;
-  let obj: Record<string, unknown>;
-  try {
-    obj = JSON.parse(line);
-  } catch {
-    return null;
-  }
-  if (obj.type !== "user" || obj.isSidechain) return null;
-  const msg = obj.message as { role?: string; content?: unknown } | undefined;
-  if (!msg || msg.role !== "user") return null;
-  if (Array.isArray(msg.content)) {
-    const hasText = msg.content.some(
-      (c) => !!c && typeof c === "object" && (c as { type?: unknown }).type === "text",
-    );
-    if (!hasText) return null;
-  } else if (typeof msg.content !== "string") {
-    return null;
-  }
-  return typeof obj.timestamp === "string" ? new Date(obj.timestamp) : null;
-}
-
-function readTranscripts(): DayCounts {
-  const counts: DayCounts = new Map();
-  if (!existsSync(PROJECTS_DIR)) return counts;
-  for (const file of walkJsonl(PROJECTS_DIR)) {
-    let content: string;
-    try {
-      content = readFileSync(file, "utf8");
-    } catch {
-      continue;
-    }
-    for (const line of content.split(/\r?\n/)) {
-      const ts = transcriptPromptTime(line);
-      if (ts) bump(counts, ts);
-    }
-  }
-  return counts;
-}
-
-function readHistory(): DayCounts {
-  const counts: DayCounts = new Map();
-  if (!existsSync(HISTORY_FILE)) return counts;
-  for (const line of readFileSync(HISTORY_FILE, "utf8").split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    try {
-      const { timestamp } = JSON.parse(line) as { timestamp?: number };
-      if (typeof timestamp === "number") bump(counts, new Date(timestamp));
-    } catch {}
-  }
-  return counts;
-}
-
-function main(): void {
+async function main(): Promise<void> {
+  const previous = (await Bun.file(OUTPUT).json()) as Activity;
   const t3 = readT3();
-  const transcripts = readTranscripts();
-  const history = readHistory();
-
   const t3Start = [...t3.keys()].sort()[0];
-  const perDay: DayCounts = new Map(t3);
-  let fallbackDays = 0;
-  for (const key of new Set([...transcripts.keys(), ...history.keys()])) {
-    if (t3Start && key >= t3Start) continue;
-    perDay.set(key, Math.max(transcripts.get(key) ?? 0, history.get(key) ?? 0));
-    fallbackDays++;
-  }
+  if (!t3Start) throw new Error("T3 Code's database has no Claude prompts");
 
-  const totalPrompts = [...perDay.values()].reduce((a, b) => a + b, 0);
-  const firstDate = [...perDay.keys()].sort()[0] ?? null;
+  // A big drop means the database changed shape, not that threads were deleted.
+  const known = previous.cells.filter((c) => c.date >= t3Start && c.date < previous.today);
+  const before = known.reduce((a, c) => a + c.count, 0);
+  const now = known.reduce((a, c) => a + (t3.get(c.date) ?? 0), 0);
+  if (now < before * 0.9) throw new Error(`T3 Code now has ${now} prompts for days that had ${before}`);
+
+  const perDay: DayCounts = new Map(t3);
+  for (const { date, count } of previous.cells) {
+    if (count > 0) perDay.set(date, Math.max(count, t3.get(date) ?? 0));
+  }
+  const firstDate = [previous.firstDate, ...perDay.keys()].sort()[0];
 
   // Grid ends on this Saturday and starts on the Sunday 53 weeks earlier.
   const today = new Date();
@@ -194,21 +126,16 @@ function main(): void {
     today: todayKey,
     firstDate,
     windowPrompts,
-    totalPrompts,
     maxDaily,
     activeDays,
     longestStreak,
     cells,
   };
 
-  mkdirSync(join(process.cwd(), "app", "data"), { recursive: true });
-  writeFileSync(OUTPUT, JSON.stringify(out) + "\n", "utf8");
-
-  console.log(`T3: ${t3.size} days from ${t3Start ?? "n/a"}. Fallback filled ${fallbackDays} earlier days.`);
-  console.log(`Lifetime: ${totalPrompts.toLocaleString()} prompts since ${firstDate}.`);
+  await Bun.write(OUTPUT, JSON.stringify(out) + "\n");
   console.log(
-    `Window ${out.startDate} → ${out.endDate}: ${windowPrompts.toLocaleString()} prompts, ${activeDays} active days, max ${maxDaily}/day, longest streak ${longestStreak}.`,
+    `${out.startDate} to ${out.endDate}: ${windowPrompts.toLocaleString("en-US")} prompts, ${activeDays} active days, max ${maxDaily}/day, longest streak ${longestStreak}.`,
   );
 }
 
-main();
+await main();
