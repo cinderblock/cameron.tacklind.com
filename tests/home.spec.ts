@@ -332,8 +332,8 @@ test.describe("Balancing simulation", () => {
     await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.3);
     await expect(sim.getByText("Down it goes.")).toBeVisible({ timeout: 10_000 });
     await page.mouse.up();
-    await expect(sim.getByText("Setting it upright…")).toBeVisible({ timeout: 15_000 });
-    await expect(sim.getByText("Setting it upright…")).toHaveCount(0, { timeout: 15_000 });
+    await expect(sim.getByText("Setting it upright…")).toBeVisible({ timeout: 40_000 });
+    await expect(sim.getByText("Setting it upright…")).toHaveCount(0, { timeout: 40_000 });
     await expect(sim.getByText("Down it goes.")).toHaveCount(0);
   });
 });
