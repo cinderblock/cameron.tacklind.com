@@ -310,8 +310,8 @@ export default function Home() {
         <div className="section-inner connect-inner">
           <figure className="section-figure portrait">
             <img
-              src="/photos/portrait.jpg"
-              alt="Cameron smiling in a sandstone slot canyon, somewhere in Montana."
+              src="/photos/say-hi.jpg"
+              alt="Cameron grinning, with small white flowers tucked into a full beard."
               loading="lazy"
             />
           </figure>
