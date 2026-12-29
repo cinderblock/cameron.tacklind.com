@@ -51,10 +51,3 @@ managed in the ops repo, under `builds:` for this Worker.
 
 GitHub Actions (`.github/workflows/ci.yml`) only checks the code: format,
 types, Playwright tests and the build. It deploys nothing.
-
-### Migration status
-
-The live site is still served by the old Cloudflare Pages project
-`cameron-tacklind-com`, uploaded by the previous GitHub Actions workflow. The
-move to Workers is planned in [`plans/workers-deploy.md`](plans/workers-deploy.md);
-remove this section once the domain points at the Worker.
