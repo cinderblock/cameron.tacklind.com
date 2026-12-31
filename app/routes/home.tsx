@@ -393,8 +393,16 @@ export default function Home() {
               >
                 TWILL&nbsp;Technology
               </a>
-              , is an engineering firm working on electronics, firmware,
-              controls, software, and mechanisms.{" "}
+              , works on early-stage technical R&amp;D problems.{" "}
+              <a
+                href="https://twilltech.com/#contact"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Hire&nbsp;us!
+              </a>
+            </p>
+            <p className="section-body">
               <a
                 href="https://tomsawyerlabs.com"
                 target="_blank"
@@ -402,8 +410,7 @@ export default function Home() {
               >
                 Tom&nbsp;Sawyer&nbsp;Labs
               </a>{" "}
-              is the name we use for our building and our open-source and
-              public-benefit projects.
+              is the home of our open-source and public-benefit projects.
             </p>
             <p className="section-body">
               San Francisco Bay Area native.
