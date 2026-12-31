@@ -385,6 +385,18 @@ export default function Home() {
             <h2>Say hi</h2>
             <p className="section-lede">Building something fun? Let's talk.</p>
             <p className="section-body">
+              My company,{" "}
+              <a
+                href="https://twilltech.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                TWILL&nbsp;Technology
+              </a>
+              , is an engineering firm working on electronics, firmware,
+              controls, software, and mechanisms.
+            </p>
+            <p className="section-body">
               San Francisco Bay Area native.
               <br />
               <span lang="fr">Je parle français.</span>
