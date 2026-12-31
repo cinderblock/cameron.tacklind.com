@@ -394,7 +394,16 @@ export default function Home() {
                 TWILL&nbsp;Technology
               </a>
               , is an engineering firm working on electronics, firmware,
-              controls, software, and mechanisms.
+              controls, software, and mechanisms.{" "}
+              <a
+                href="https://tomsawyerlabs.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Tom&nbsp;Sawyer&nbsp;Labs
+              </a>{" "}
+              is the name we use for our building and our open-source and
+              public-benefit projects.
             </p>
             <p className="section-body">
               San Francisco Bay Area native.
